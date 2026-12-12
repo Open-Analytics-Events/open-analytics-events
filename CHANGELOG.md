@@ -4,6 +4,16 @@ One line per completed plan step, newest first. Format: `- YYYY-MM-DD — PLAN-N
 
 ## Unreleased
 
+- 2026-12-12 — Owner decision: the name stays Open Analytics Events; the README says one maintainer governs the format.
+
+- 2026-12-12 — Owner decision: identifier traits in `context.traits` follow the source's `pii_action` on every call.
+
+- 2026-12-12 — PLAN-14 review: a rejected event gets the consent and PII rules of every usable major; `properties` or `traits` that are not objects are removed; lint rejects a `direct` annotation below the top level; spans carry only known routes and methods; unplanned events are counted as `unplanned`; optional-sink publish spans belong to their own request; hashing without `OAE_PII_SECRET` is refused at start and reload; `@opentelemetry/sdk-metrics` is a runtime dependency; `just verify` passes.
+
+- 2026-12-12 — PLAN-14 step 2: added OTLP collector telemetry with SERVER/PRODUCER spans, W3C parentage and event links, CloudEvents/OAE attributes without identifiers, all specified counters and sink-duration histograms, and in-memory exporter C12/metrics coverage; `just verify` passes.
+
+- 2026-12-12 — PLAN-14 step 1: added Stage 8 consent and PII processing for annotated properties and standard identifier traits, privacy metadata in compiled registry results, safe direct-property linting, and privacy-processed rejected-event DLQ routing for single and batch calls; C14 and all 64 collector/registry tests pass.
+
 - 2026-12-12 — Agent rule: code comments and test names do not refer to plans; removed the existing references.
 
 - 2026-12-12 — `EventSink` states that a sink must tolerate a repeated event (a retry after 503). The Java receiver's missing privacy controls are a roadmap follow-up.

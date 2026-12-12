@@ -3,4 +3,5 @@ packages:
   - ../../examples
   - ../../server/*
 allowBuilds:
-  "@bufbuild/buf": set this to true or false
+  "@bufbuild/buf": false
+  protobufjs: false

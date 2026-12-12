@@ -41,7 +41,8 @@ schemas and the TypeScript and Java types are generated from them with `mise x -
 
 The repository contains [spec/](spec/README.md), the [TypeScript workspace](clients/typescript/README.md),
 and the [Java Maven modules](clients/java/README.md). Decisions are in [docs/adr](docs/adr/README.md).
-The project is licensed under [Apache-2.0](LICENSE). Nothing is published yet.
+The project is licensed under [Apache-2.0](LICENSE). For now one maintainer governs the format; there is
+no shared governance yet. Nothing is published yet.
 
 ## Local testing endpoint
 

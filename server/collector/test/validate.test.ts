@@ -34,6 +34,7 @@ describe("Validate", () => {
         registry,
         sources: [makeSource(mode)],
         partitionSecret: "test-secret",
+        piiSecret: "test-pii-secret",
       });
 
       try {
@@ -159,6 +160,7 @@ describe("Validate", () => {
       registry: loadRegistry(REGISTRY_DIR),
       sources: [makeSource("reject")],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     try {
@@ -224,6 +226,7 @@ describe("Validate", () => {
         },
       ],
       partitionSecret: config.partitionSecret,
+      piiSecret: "test-pii-secret",
     });
 
     const address = await app.listen({ host: "127.0.0.1", port: 0 });

@@ -26,6 +26,7 @@ export {
   type HttpSinkOptions,
 } from "./sinks/http.ts";
 export { createNdjsonSink, type NdjsonSinkOptions } from "./sinks/ndjson.ts";
+export { startCollectorTelemetry } from "./telemetry.ts";
 export { loadSources, parseSources } from "./sources.ts";
 export {
   isAcceptedContentType,
@@ -48,6 +49,7 @@ export {
 } from "./stages/stage4-shape.ts";
 export { normalizeMessage, type NormalizedMessage } from "./stages/stage5-normalize.ts";
 export { resolveEventType, type TypeResolutionResult } from "./stages/stage6-resolve.ts";
+export { applyPrivacy, NO_SCHEMA_PRIVACY, type PrivacyResult } from "./stages/stage8-privacy.ts";
 export { validateEventSchema, type SchemaValidationResult } from "./stages/stage7-schema.ts";
 export {
   DEFAULT_DEDUP_MAX_ENTRIES,

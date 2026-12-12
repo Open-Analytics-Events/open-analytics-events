@@ -1,9 +1,13 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import type { Attributes } from "@opentelemetry/api";
 import type { OaeCloudEvent } from "@openanalyticsevents/server-core";
+import { withPublishSpan } from "../telemetry.ts";
 import type { Sink, SourceConfig } from "../types.ts";
 
 export interface PublishItem {
   readonly cloudEvent: OaeCloudEvent;
   readonly quarantine: boolean;
+  readonly rejectionReason?: string;
 }
 
 export interface PublishStats {
@@ -11,6 +15,7 @@ export interface PublishStats {
   optionalDropped: number;
   optionalFailed: number;
   dedupDropped: number;
+  consentDropped: number;
 }
 
 export interface RetryOptions {
@@ -53,6 +58,39 @@ function sleepAbortable(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+function publishAttributes(events: readonly OaeCloudEvent[]): Attributes {
+  const first = events[0]!;
+  const one = events.length === 1;
+  return {
+    "cloudevents.event_id": one ? first.id : events.map((event) => event.id),
+    "cloudevents.event_source": one ? first.source : events.map((event) => event.source),
+    "cloudevents.event_spec_version": one
+      ? first.specversion
+      : events.map((event) => event.specversion),
+    "cloudevents.event_type": one ? first.type : events.map((event) => event.type),
+    "oae.source_id": first.source.replace(/^urn:oae:/, ""),
+    ...(one
+      ? {
+          "oae.call": first.eventname !== undefined ? "track" : first.type.split(".").at(-2),
+        }
+      : {}),
+    ...(one && first.sessionid !== undefined ? { "session.id": first.sessionid } : {}),
+  };
+}
+
+async function publishAttempt(
+  sink: Sink,
+  events: readonly OaeCloudEvent[],
+  signal: AbortSignal,
+): Promise<void> {
+  return withPublishSpan(
+    sink.name,
+    publishAttributes(events),
+    events.map((event) => event.traceparent),
+    () => sink.publish(events, signal),
+  );
+}
+
 /**
  * Publishes `events` to `sink`, retrying up to `maxRetries` times with exponential backoff
  * (base `baseDelayMs` with jitter).
@@ -70,7 +108,7 @@ export async function publishWithRetry(
   let lastError: unknown;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      await sink.publish(events, signal);
+      await publishAttempt(sink, events, signal);
       return;
     } catch (err) {
       lastError = err;
@@ -93,7 +131,11 @@ export interface OptionalSinkQueueOptions {
 }
 
 interface SinkLane {
-  readonly batches: (readonly OaeCloudEvent[])[];
+  readonly batches: {
+    readonly events: readonly OaeCloudEvent[];
+    /** Runs a function in the async context of the request that enqueued the batch. */
+    readonly inRequest: <T>(run: () => T) => T;
+  }[];
   done: Promise<void> | null;
 }
 
@@ -133,7 +175,7 @@ export class OptionalSinkQueue {
       this.#stats.optionalDropped += events.length;
       return false;
     }
-    lane.batches.push(events);
+    lane.batches.push({ events, inRequest: AsyncLocalStorage.snapshot() });
     lane.done ??= this.#pump(sink, lane);
     return true;
   }
@@ -154,15 +196,18 @@ export class OptionalSinkQueue {
   async #pump(sink: Sink, lane: SinkLane): Promise<void> {
     // Yield first, so `lane.done` is assigned before this function can clear it.
     await Promise.resolve();
-    let events = lane.batches.shift();
-    while (events) {
+    let batch = lane.batches.shift();
+    while (batch) {
+      const { events, inRequest } = batch;
       try {
-        await publishWithRetry(sink, events, new AbortController().signal, this.#retry);
+        await inRequest(() =>
+          publishWithRetry(sink, events, new AbortController().signal, this.#retry),
+        );
       } catch {
         this.#stats.optionalFailed += events.length;
         this.#onError?.(sink.name);
       }
-      events = lane.batches.shift();
+      batch = lane.batches.shift();
     }
     lane.done = null;
   }
@@ -195,10 +240,10 @@ export async function publishEvents(
   const quarantinedEvents: OaeCloudEvent[] = [];
 
   for (const item of items) {
-    if (item.quarantine) {
+    if (item.quarantine || item.rejectionReason !== undefined) {
       quarantinedEvents.push({
         ...item.cloudEvent,
-        dlqreason: "unplanned_event",
+        dlqreason: item.rejectionReason ?? "unplanned_event",
       } as OaeCloudEvent);
     } else {
       mainEvents.push(item.cloudEvent);

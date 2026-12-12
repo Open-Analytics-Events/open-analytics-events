@@ -37,6 +37,20 @@ function hasCoreAllOf(schema: Record<string, unknown>, coreUri: string): boolean
 /**
  * Lints a registry directory against Rules 1–5, 7 (errors) and Rule 6 (warning in P0).
  */
+/** JSON pointers of every subschema annotated `x-oae-pii: direct`. */
+function directAnnotations(node: unknown, pointer = ""): string[] {
+  if (node === null || typeof node !== "object") return [];
+  const own = (node as Record<string, unknown>)["x-oae-pii"] === "direct" ? [pointer] : [];
+  return own.concat(
+    Object.entries(node).flatMap(([key, value]) =>
+      // These hold data, not subschemas.
+      key === "const" || key === "enum" || key === "default" || key === "examples"
+        ? []
+        : directAnnotations(value, `${pointer}/${key.replaceAll("~", "~0").replaceAll("/", "~1")}`),
+    ),
+  );
+}
+
 export function lintRegistry(registryDir: string): LintResult {
   const errors: LintIssue[] = [];
   const warnings: LintIssue[] = [];
@@ -94,7 +108,11 @@ export function lintRegistry(registryDir: string): LintResult {
 
   // Load all core schemas and planned event schemas.
   const draftRels = new Set<string>();
-  const loadedSchemas: { rel: string; expectedUri: string; schema: Record<string, unknown> }[] = [];
+  const loadedSchemas: {
+    rel: string;
+    expectedUri: string;
+    schema: Record<string, unknown>;
+  }[] = [];
   const coreSchemas = new Map<string, { uri: string; schema: Record<string, unknown> }>();
 
   for (const call of CORE_CALLS) {
@@ -132,7 +150,11 @@ export function lintRegistry(registryDir: string): LintResult {
   for (const ev of plan.events) {
     const evSlug = eventSlugs.get(ev.name);
     if (!evSlug) continue;
-    const versionsList: { version: string; rel: string; schema: Record<string, unknown> }[] = [];
+    const versionsList: {
+      version: string;
+      rel: string;
+      schema: Record<string, unknown>;
+    }[] = [];
 
     for (const ver of ev.versions) {
       const rel = `events/${ev.call}/${evSlug}/${ver.version}.schema.json`;
@@ -164,6 +186,17 @@ export function lintRegistry(registryDir: string): LintResult {
           });
         }
 
+        // The collector protects only the keys of `properties`; anywhere else would publish raw.
+        for (const pointer of directAnnotations(schema)) {
+          if (/^\/properties\/properties\/properties\/[^/]+$/.test(pointer)) continue;
+          errors.push({
+            rule: 6,
+            severity: "error",
+            path: rel,
+            message: `x-oae-pii "direct" at "${pointer}" is not supported: annotate a top-level property`,
+          });
+        }
+
         // Rule 6 (P1; warning in P0): properties.properties.* should carry x-oae-pii.
         const topProps = schema.properties as Record<string, unknown> | undefined;
         const evPropsSchema = topProps?.properties as Record<string, unknown> | undefined;
@@ -186,6 +219,25 @@ export function lintRegistry(registryDir: string): LintResult {
                 path: rel,
                 message: `Property "${propName}" has invalid x-oae-pii "${String(pii)}"`,
               });
+            } else if (pii === "direct") {
+              const definition = propDef as Record<string, unknown>;
+              const required = Array.isArray(evPropsSchema?.required)
+                ? evPropsSchema.required.includes(propName)
+                : false;
+              if (
+                definition.type !== "string" ||
+                definition.format !== undefined ||
+                definition.pattern !== undefined ||
+                definition.enum !== undefined ||
+                required
+              ) {
+                errors.push({
+                  rule: 6,
+                  severity: "error",
+                  path: rel,
+                  message: `Direct property "${propName}" must be an optional plain string without format, pattern, or enum`,
+                });
+              }
             }
           }
         }

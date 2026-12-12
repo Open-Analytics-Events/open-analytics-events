@@ -31,6 +31,7 @@ function app(sinks: readonly Sink[]): CollectorApp {
     sources: [SOURCE],
     sinks,
     partitionSecret: "test-secret",
+    piiSecret: "test-pii-secret",
     retry: { baseDelayMs: 1 },
   });
 }

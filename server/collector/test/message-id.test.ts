@@ -33,6 +33,7 @@ describe("CE-id", () => {
       ],
       sinks: [sink],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     const response = await send(app, {

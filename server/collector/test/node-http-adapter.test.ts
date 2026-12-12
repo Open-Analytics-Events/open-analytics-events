@@ -298,6 +298,7 @@ describe("node:http adapter", () => {
       sources: [source],
       sinks: [memorySink],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     const adapter = createNodeHttpAdapter(async (req: CollectorRequest) => {

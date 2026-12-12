@@ -2,6 +2,7 @@ import { loadRegistry } from "@openanalyticsevents/server-registry";
 import { createCollectorApp } from "./app.ts";
 import { createCollectorLogger } from "./logger.ts";
 import { buildSinksFromConfig } from "./sinks/factory.ts";
+import { startCollectorTelemetry } from "./telemetry.ts";
 import { loadSources } from "./sources.ts";
 import { DEFAULT_DEDUP_TTL_MS, parseDurationMs } from "./stages/stage9-dedup.ts";
 import { DEFAULT_MAX_MESSAGE_BYTES, DEFAULT_MAX_REQUEST_BYTES } from "./types.ts";
@@ -21,6 +22,7 @@ export async function runCollectorCli(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<void> {
   const logger = createCollectorLogger(true);
+  const telemetry = startCollectorTelemetry(env);
   const host = env.OAE_HOST ?? "127.0.0.1";
   // Port 0 asks the system for a free port.
   const port = env.OAE_PORT === "0" ? 0 : positiveInteger("OAE_PORT", env.OAE_PORT, 8080);
@@ -49,6 +51,7 @@ export async function runCollectorCli(
 
   const registry = loadRegistry(registryDir);
   const sourcesDoc = loadSources(sourcesFile, env);
+  const piiSecret = env.OAE_PII_SECRET;
   const sinks = buildSinksFromConfig(sourcesDoc.sinks);
 
   const app = createCollectorApp({
@@ -56,6 +59,7 @@ export async function runCollectorCli(
     sources: sourcesDoc.sources,
     sinks,
     partitionSecret,
+    ...(piiSecret !== undefined ? { piiSecret } : {}),
     dedupTtlMs,
     maxMessageBytes,
     maxRequestBytes,
@@ -73,7 +77,11 @@ export async function runCollectorCli(
       const nextDoc = loadSources(sourcesFile, env);
       const nextSinks = buildSinksFromConfig(nextDoc.sinks);
       // The new configuration serves at once; the promise settles when the old sinks are closed.
-      await app.reload({ registry: nextRegistry, sources: nextDoc.sources, sinks: nextSinks });
+      await app.reload({
+        registry: nextRegistry,
+        sources: nextDoc.sources,
+        sinks: nextSinks,
+      });
       logger.info({ event: "reloaded" }, "reloaded registry and sources");
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -111,7 +119,9 @@ export async function runCollectorCli(
 
     void app
       .close()
-      .then(() => {
+      .then(async () => {
+        // An unreachable telemetry endpoint must not turn a clean shutdown into a failed one.
+        await telemetry.shutdown().catch(() => logger.warn("telemetry export failed at shutdown"));
         clearTimeout(forceTimer);
         process.exit(0);
       })

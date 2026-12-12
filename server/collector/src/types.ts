@@ -63,6 +63,7 @@ export interface CollectorAppOptions {
   readonly sources: readonly SourceConfig[];
   readonly sinks?: readonly Sink[];
   readonly partitionSecret: string;
+  readonly piiSecret?: string;
   readonly maxMessageBytes?: number;
   readonly maxRequestBytes?: number;
   readonly readinessCacheMs?: number;

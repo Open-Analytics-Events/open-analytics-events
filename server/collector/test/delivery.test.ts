@@ -51,6 +51,7 @@ describe("Retry, optional sinks, dead letters, binary mode", () => {
       sources: [DEFAULT_SOURCE],
       sinks: [sink],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       retry: { baseDelayMs: 1 },
     });
 
@@ -119,6 +120,7 @@ describe("Retry, optional sinks, dead letters, binary mode", () => {
       sources: [DEFAULT_SOURCE],
       sinks: [flakySink],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       retry: { baseDelayMs: 1 },
     });
 
@@ -151,6 +153,7 @@ describe("Retry, optional sinks, dead letters, binary mode", () => {
       sources: [DEFAULT_SOURCE],
       sinks: [alwaysFails],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       retry: { baseDelayMs: 1 },
     });
 
@@ -190,6 +193,7 @@ describe("Retry, optional sinks, dead letters, binary mode", () => {
       sources: [DEFAULT_SOURCE],
       sinks: [hangingOptional],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       optionalQueueCapacity: 1,
       retry: { baseDelayMs: 1 },
     });
@@ -249,6 +253,7 @@ describe("Retry, optional sinks, dead letters, binary mode", () => {
       sources: [DEFAULT_SOURCE],
       sinks: [failingDlq],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       retry: { baseDelayMs: 1 },
     });
 
@@ -300,6 +305,7 @@ describe("Retry, optional sinks, dead letters, binary mode", () => {
         ],
         sinks: [httpSink],
         partitionSecret: config.partitionSecret,
+        piiSecret: "test-pii-secret",
       });
 
       const receiverUrl = await app.listen({ host: "127.0.0.1", port: 0 });

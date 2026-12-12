@@ -28,6 +28,7 @@ describe("Contract and handler", () => {
       registry: loadRegistry(REGISTRY_DIR),
       sources: [TEST_SOURCE],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     const res = await handle({
@@ -57,6 +58,7 @@ describe("Contract and handler", () => {
       registry: loadRegistry(REGISTRY_DIR),
       sources: [TEST_SOURCE],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     const notFound = await send(handle, { method: "GET", url: "/does-not-exist" });
@@ -90,6 +92,7 @@ describe("Contract and handler", () => {
       registry: loadRegistry(REGISTRY_DIR),
       sources: [TEST_SOURCE],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     const getHealth = await send(handle, { method: "GET", url: "/healthz" });
@@ -109,6 +112,7 @@ describe("Contract and handler", () => {
       registry: null,
       sources: [TEST_SOURCE],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
     const headUnready = await send(unreadyHandle, { method: "HEAD", url: "/readyz" });
     expect(headUnready.statusCode).toBe(503);
@@ -127,6 +131,7 @@ describe("Contract and handler", () => {
       registry: loadRegistry(REGISTRY_DIR),
       sources: [TEST_SOURCE],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       logger: { stream, level: "info" },
     });
 

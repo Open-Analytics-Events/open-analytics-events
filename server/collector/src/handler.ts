@@ -1,4 +1,10 @@
-import { stringifyJsonLossless, type CoreCallType } from "@openanalyticsevents/server-core";
+import {
+  stringifyJsonLossless,
+  type CoreCallType,
+  type OaeCloudEvent,
+  isValidTraceparent,
+} from "@openanalyticsevents/server-core";
+import type { RegistryPrivacyPolicy } from "@openanalyticsevents/server-registry";
 import type {
   CollectorHandler,
   CollectorReloadUpdate,
@@ -17,6 +23,13 @@ import {
 import { normalizeMessage } from "./stages/stage5-normalize.ts";
 import { resolveEventType } from "./stages/stage6-resolve.ts";
 import { validateEventSchema } from "./stages/stage7-schema.ts";
+import { applyPrivacy } from "./stages/stage8-privacy.ts";
+import {
+  increment,
+  requestParentContext,
+  setRequestAttributes,
+  withRequestSpan,
+} from "./telemetry.ts";
 import { MemoryDedupStore, type DedupStore } from "./stages/stage9-dedup.ts";
 import {
   OptionalSinkQueue,
@@ -120,6 +133,18 @@ interface SinkGeneration {
   onIdle: (() => void) | null;
 }
 
+const HTTP_METHODS = new Set([
+  "CONNECT",
+  "DELETE",
+  "GET",
+  "HEAD",
+  "OPTIONS",
+  "PATCH",
+  "POST",
+  "PUT",
+  "TRACE",
+]);
+
 export function createCollectorHandler(options: CollectorAppOptions): CollectorHandlerBundle {
   const maxMessageBytes = options.maxMessageBytes ?? DEFAULT_MAX_MESSAGE_BYTES;
   const maxRequestBytes = options.maxRequestBytes ?? DEFAULT_MAX_REQUEST_BYTES;
@@ -132,6 +157,7 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
     optionalDropped: 0,
     optionalFailed: 0,
     dedupDropped: 0,
+    consentDropped: 0,
   };
   const dedupStore: DedupStore =
     options.dedupStore ??
@@ -140,6 +166,60 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
       now,
     });
   const logger = createCollectorLogger(options.logger);
+
+  function requirePiiSecret(sourcesList: CollectorAppOptions["sources"]): void {
+    if (!options.piiSecret && sourcesList.some((source) => source.piiAction === "hash")) {
+      throw new Error("OAE_PII_SECRET is required when any source uses pii_action: hash");
+    }
+  }
+  requirePiiSecret(options.sources);
+
+  function privacyFor(
+    cloudEvent: OaeCloudEvent,
+    privacy: RegistryPrivacyPolicy,
+    source: (typeof currentSources)[number],
+  ) {
+    return applyPrivacy(cloudEvent, privacy, source.piiAction, options.piiSecret ?? "");
+  }
+
+  function observeNormalized(
+    source: (typeof currentSources)[number],
+    message: { readonly context?: Record<string, unknown> },
+    generatedId: boolean,
+    headerTraceparent?: string,
+  ): void {
+    if (generatedId) increment("oae.generated_ids", { source: source.id });
+    const traceparent = headerTraceparent ?? message.context?.traceparent;
+    if (traceparent !== undefined && !isValidTraceparent(traceparent)) {
+      increment("oae.invalid_traceparent", { source: source.id });
+    }
+  }
+
+  function observeRejection(source: (typeof currentSources)[number], reason: string): void {
+    increment("oae.events.rejected", { source: source.id, reason });
+    setRequestAttributes({
+      "oae.outcome": "rejected",
+      "oae.reject_reason": reason,
+    });
+  }
+
+  function observeConsentDrop(category: string): void {
+    stats.consentDropped += 1;
+    increment("oae.consent_dropped", { category });
+    setRequestAttributes({ "oae.outcome": "consent_dropped" });
+  }
+
+  function observeAccepted(
+    sourceId: string,
+    event: OaeCloudEvent,
+    { deprecated, unplanned }: { readonly deprecated: boolean; readonly unplanned: boolean },
+  ): void {
+    increment("oae.events.accepted", {
+      source: sourceId,
+      type: unplanned ? "unplanned" : event.type,
+    });
+    if (deprecated) increment("oae.deprecated_hits", { type: event.type });
+  }
 
   function createOptionalQueue(): OptionalSinkQueue {
     return new OptionalSinkQueue({
@@ -189,7 +269,10 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
       if (cachedReady.ok) {
         return jsonResponse(200, { status: "ok" });
       }
-      return jsonResponse(503, { status: "not_ready", reason: cachedReady.reason });
+      return jsonResponse(503, {
+        status: "not_ready",
+        reason: cachedReady.reason,
+      });
     }
 
     if (!currentRegistry) {
@@ -198,7 +281,10 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
         reason: "registry_not_loaded",
         expiresAt: currentMs + readinessCacheMs,
       };
-      return jsonResponse(503, { status: "not_ready", reason: cachedReady.reason });
+      return jsonResponse(503, {
+        status: "not_ready",
+        reason: cachedReady.reason,
+      });
     }
 
     const requiredSinks = current.sinks.filter((s) => s.required && !s.deadLetter);
@@ -213,7 +299,10 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
           reason: `sink_unreachable:${sink.name}`,
           expiresAt: currentMs + readinessCacheMs,
         };
-        return jsonResponse(503, { status: "not_ready", reason: cachedReady.reason });
+        return jsonResponse(503, {
+          status: "not_ready",
+          reason: cachedReady.reason,
+        });
       }
     }
 
@@ -288,6 +377,8 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
       });
     }
 
+    setRequestAttributes({ "oae.source_id": auth.source.id, "oae.call": call });
+
     // Stage 3: Origin check
     const originHeader = getHeader(req.headers, "origin");
     const originCheck = checkOrigin(originHeader, auth.source);
@@ -326,6 +417,7 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
       // Stage 4: single-call shape
       const shape = validateSingleCallShape(call, parsed.body);
       if (!shape.ok) {
+        observeRejection(auth.source, shape.code);
         return problemResponse(
           {
             type: "about:blank",
@@ -345,9 +437,17 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
         ...(options.generateId ? { generateId: options.generateId } : {}),
       });
 
+      observeNormalized(
+        auth.source,
+        normalized.message,
+        normalized.generatedId,
+        getHeader(req.headers, "traceparent"),
+      );
+
       // Stage 6: resolve type
       const resolution = resolveEventType(normalized.message, auth.source, registry);
       if (!resolution.ok) {
+        observeRejection(auth.source, resolution.code);
         return problemResponse(
           {
             type: "about:blank",
@@ -373,6 +473,51 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
         ...(headerTracestate !== undefined ? { headerTracestate } : {}),
       });
       if (!validated.ok) {
+        if (validated.rejection && auth.source.dlqOnReject) {
+          const privacy = privacyFor(
+            validated.rejection.cloudEvent,
+            validated.rejection.privacy,
+            auth.source,
+          );
+          if (!privacy.publish) {
+            observeConsentDrop(privacy.category);
+            return jsonResponse(200, { success: true }, extraHeaders);
+          }
+          const ac = new AbortController();
+          const deadLettered = await publishEvents(
+            [
+              {
+                cloudEvent: privacy.cloudEvent,
+                quarantine: false,
+                rejectionReason: validated.code,
+              },
+            ],
+            {
+              source: auth.source,
+              sinks: activeSinks,
+              signal: ac.signal,
+              stats,
+              ...(options.retry !== undefined ? { retry: options.retry } : {}),
+              optionalQueue: activeOptionalQueue,
+            },
+          );
+          if (!deadLettered.ok) {
+            return problemResponse(
+              {
+                type: "about:blank",
+                title: "Service Unavailable",
+                status: 503,
+                code: "sink_publish_failed",
+                detail: "Dead-letter sink failed to accept event",
+              },
+              {
+                ...extraHeaders,
+                "retry-after": String(deadLettered.retryAfter),
+              },
+            );
+          }
+        }
+        observeRejection(auth.source, validated.code);
         return problemResponse(
           {
             type: "about:blank",
@@ -385,16 +530,25 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
         );
       }
 
+      // Stage 8: consent gate, then PII actions.
+      const privacy = privacyFor(validated.cloudEvent, validated.privacy, auth.source);
+      if (!privacy.publish) {
+        observeConsentDrop(privacy.category);
+        return jsonResponse(200, { success: true }, extraHeaders);
+      }
+
       // Stage 9: deduplicate on (source, id). Lookup here; record only after stage 10 succeeds.
-      if (await dedupStore.has(validated.cloudEvent.source, validated.cloudEvent.id)) {
+      if (await dedupStore.has(privacy.cloudEvent.source, privacy.cloudEvent.id)) {
         stats.dedupDropped += 1;
+        increment("oae.duplicates", { source: auth.source.id });
+        setRequestAttributes({ "oae.outcome": "duplicate" });
         return jsonResponse(200, { success: true }, extraHeaders);
       }
 
       // Stage 10: publish
       const ac = new AbortController();
       const pub = await publishEvents(
-        [{ cloudEvent: validated.cloudEvent, quarantine: validated.quarantine }],
+        [{ cloudEvent: privacy.cloudEvent, quarantine: validated.quarantine }],
         {
           source: auth.source,
           sinks: activeSinks,
@@ -420,10 +574,21 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
         );
       }
 
-      await dedupStore.record(validated.cloudEvent.source, validated.cloudEvent.id);
+      await dedupStore.record(privacy.cloudEvent.source, privacy.cloudEvent.id);
+      observeAccepted(auth.source.id, privacy.cloudEvent, validated);
+      setRequestAttributes({
+        "oae.outcome": validated.quarantine ? "quarantined" : "accepted",
+        ...(privacy.cloudEvent.sessionid !== undefined
+          ? { "session.id": privacy.cloudEvent.sessionid }
+          : {}),
+      });
 
       logger.info(
-        { source: auth.source.id, id: validated.cloudEvent.id, type: validated.cloudEvent.type },
+        {
+          source: auth.source.id,
+          id: privacy.cloudEvent.id,
+          type: privacy.cloudEvent.type,
+        },
         "ingest accepted",
       );
       return jsonResponse(200, { success: true }, extraHeaders);
@@ -446,6 +611,8 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
 
     const rejected: { index: number; code: string }[] = [];
     const accepted: PublishItem[] = [];
+    const deadLetters: PublishItem[] = [];
+    const acceptedFlags: { deprecated: boolean; unplanned: boolean }[] = [];
     const seenInBatch = new Set<string>();
     for (let i = 0; i < wrapper.items.length; i++) {
       const rawItem = wrapper.items[i];
@@ -467,6 +634,7 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
         ...(options.generateId ? { generateId: options.generateId } : {}),
       });
 
+      observeNormalized(auth.source, normalized.message, normalized.generatedId);
       const resolution = resolveEventType(normalized.message, auth.source, registry);
       if (!resolution.ok) {
         rejected.push({ index: i, code: resolution.code });
@@ -481,27 +649,55 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
         now: nowDate,
       });
       if (!validated.ok) {
+        if (validated.rejection && auth.source.dlqOnReject) {
+          const privacy = privacyFor(
+            validated.rejection.cloudEvent,
+            validated.rejection.privacy,
+            auth.source,
+          );
+          if (!privacy.publish) {
+            observeConsentDrop(privacy.category);
+            continue;
+          }
+          deadLetters.push({
+            cloudEvent: privacy.cloudEvent,
+            quarantine: false,
+            rejectionReason: validated.code,
+          });
+        }
         rejected.push({ index: i, code: validated.code });
         continue;
       }
 
+      // Stage 8: consent gate, then PII actions.
+      const privacy = privacyFor(validated.cloudEvent, validated.privacy, auth.source);
+      if (!privacy.publish) {
+        observeConsentDrop(privacy.category);
+        continue;
+      }
+
       // Stage 9: deduplicate on (source, id).
-      const dedupKey = `${validated.cloudEvent.source}\0${validated.cloudEvent.id}`;
+      const dedupKey = `${privacy.cloudEvent.source}\0${privacy.cloudEvent.id}`;
       if (
         seenInBatch.has(dedupKey) ||
-        (await dedupStore.has(validated.cloudEvent.source, validated.cloudEvent.id))
+        (await dedupStore.has(privacy.cloudEvent.source, privacy.cloudEvent.id))
       ) {
         stats.dedupDropped += 1;
+        increment("oae.duplicates", { source: auth.source.id });
         continue;
       }
       seenInBatch.add(dedupKey);
 
-      accepted.push({ cloudEvent: validated.cloudEvent, quarantine: validated.quarantine });
+      accepted.push({
+        cloudEvent: privacy.cloudEvent,
+        quarantine: validated.quarantine,
+      });
+      acceptedFlags.push(validated);
     }
 
-    if (accepted.length > 0) {
+    if (accepted.length > 0 || deadLetters.length > 0) {
       const ac = new AbortController();
-      const pub = await publishEvents(accepted, {
+      const pub = await publishEvents([...deadLetters, ...accepted], {
         source: auth.source,
         sinks: activeSinks,
         signal: ac.signal,
@@ -525,9 +721,27 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
         );
       }
 
-      for (const item of accepted) {
+      for (const [index, item] of accepted.entries()) {
         await dedupStore.record(item.cloudEvent.source, item.cloudEvent.id);
+        observeAccepted(auth.source.id, item.cloudEvent, acceptedFlags[index]!);
       }
+    }
+
+    for (const rejection of rejected) {
+      increment("oae.events.rejected", {
+        source: auth.source.id,
+        reason: rejection.code,
+      });
+    }
+    if (rejected.length > 0) {
+      setRequestAttributes({
+        "oae.outcome": "rejected",
+        "oae.reject_reason": rejected[0]!.code,
+      });
+    } else if (accepted.length > 0) {
+      setRequestAttributes({
+        "oae.outcome": accepted.every((item) => item.quarantine) ? "quarantined" : "accepted",
+      });
     }
 
     logger.info(
@@ -558,7 +772,11 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
       }
       if (method === "HEAD") {
         const res = jsonResponse(200, { status: "ok" });
-        return { status: res.status, headers: res.headers, body: Buffer.alloc(0) };
+        return {
+          status: res.status,
+          headers: res.headers,
+          body: Buffer.alloc(0),
+        };
       }
       return problemResponse(
         {
@@ -577,7 +795,11 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
       }
       if (method === "HEAD") {
         const res = await handleReadyz();
-        return { status: res.status, headers: res.headers, body: Buffer.alloc(0) };
+        return {
+          status: res.status,
+          headers: res.headers,
+          body: Buffer.alloc(0),
+        };
       }
       return problemResponse(
         {
@@ -590,7 +812,7 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
       );
     }
 
-    const ingestCall = INGEST_ROUTES[pathname];
+    const ingestCall = Object.hasOwn(INGEST_ROUTES, pathname) ? INGEST_ROUTES[pathname] : undefined;
     if (ingestCall !== undefined) {
       if (method === "OPTIONS") {
         return handlePreflight(req);
@@ -617,7 +839,9 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
     });
   }
 
-  const handle: CollectorHandler = async (req: CollectorRequest): Promise<CollectorResponse> => {
+  const handleRequest: CollectorHandler = async (
+    req: CollectorRequest,
+  ): Promise<CollectorResponse> => {
     const start = performance.now();
     const pathname = stripQuery(req.path);
     let res: CollectorResponse;
@@ -653,6 +877,28 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
     return res;
   };
 
+  const handle: CollectorHandler = (req) => {
+    const pathname = stripQuery(req.path);
+    const method = req.method.toUpperCase();
+    // Method and path are the caller's text: only known values reach telemetry.
+    const spanMethod = HTTP_METHODS.has(method) ? method : "_OTHER";
+    const route =
+      pathname === "/healthz" || pathname === "/readyz" || Object.hasOwn(INGEST_ROUTES, pathname)
+        ? pathname
+        : undefined;
+    const spanName = spanMethod === "_OTHER" ? "HTTP" : spanMethod;
+    return withRequestSpan(
+      route !== undefined ? `${spanName} ${route}` : spanName,
+      {
+        "http.request.method": spanMethod,
+        ...(route !== undefined ? { "http.route": route } : {}),
+      },
+      requestParentContext(getHeader(req.headers, "traceparent")),
+      () => handleRequest(req),
+      (res) => res.status,
+    );
+  };
+
   async function retire(generation: SinkGeneration): Promise<void> {
     if (generation.inFlight > 0) {
       await new Promise<void>((resolve) => {
@@ -673,6 +919,8 @@ export function createCollectorHandler(options: CollectorAppOptions): CollectorH
   }
 
   function reload(update: CollectorReloadUpdate): Promise<void> {
+    // Checked before anything is swapped, so a refused reload changes nothing.
+    if (update.sources !== undefined) requirePiiSecret(update.sources);
     if (update.registry !== undefined) {
       currentRegistry = update.registry;
     }

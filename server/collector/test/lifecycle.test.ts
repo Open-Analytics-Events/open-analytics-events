@@ -23,7 +23,7 @@ interface RunningCollector {
 
 async function startCollectorProcess(env: Record<string, string>): Promise<RunningCollector> {
   const proc = spawn(process.execPath, [CLI_PATH], {
-    env: { ...process.env, ...env },
+    env: { ...process.env, OTEL_SDK_DISABLED: "true", ...env },
     stdio: ["ignore", "pipe", "pipe"],
   });
 
@@ -133,6 +133,7 @@ describe("Lifecycle: SIGHUP reload (C15), SIGTERM drain (C16)", () => {
       OAE_REGISTRY_DIR: regDir,
       OAE_SOURCES_FILE: sourcesPath,
       OAE_PARTITION_SECRET: "test-secret",
+      OAE_PII_SECRET: "test-pii-secret",
       OAE_KEY_WEB_MAIN: "wk_c15",
     });
     activeProcs.push(collector.proc);
@@ -257,7 +258,12 @@ describe("Lifecycle: SIGHUP reload (C15), SIGTERM drain (C16)", () => {
 
   it("refuses to start with a byte limit that is not a positive integer", async () => {
     const proc = spawn(process.execPath, [CLI_PATH], {
-      env: { ...process.env, OAE_PARTITION_SECRET: "test-secret", OAE_MAX_REQUEST_BYTES: "1MB" },
+      env: {
+        ...process.env,
+        OAE_PARTITION_SECRET: "test-secret",
+        OAE_PII_SECRET: "test-pii-secret",
+        OAE_MAX_REQUEST_BYTES: "1MB",
+      },
       stdio: ["ignore", "ignore", "pipe"],
     });
     activeProcs.push(proc);
@@ -328,6 +334,7 @@ describe("Lifecycle: SIGHUP reload (C15), SIGTERM drain (C16)", () => {
       OAE_REGISTRY_DIR: REGISTRY_DIR,
       OAE_SOURCES_FILE: sourcesPath,
       OAE_PARTITION_SECRET: "test-secret",
+      OAE_PII_SECRET: "test-pii-secret",
       OAE_KEY_WEB_MAIN: "wk_c16",
     });
     activeProcs.push(collector.proc);

@@ -37,6 +37,7 @@ describe("Edge: limits, authentication and origin", () => {
       registry: makeRegistry(),
       sources: [TEST_SOURCE],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     try {
@@ -109,6 +110,7 @@ describe("Edge: limits, authentication and origin", () => {
       registry: makeRegistry(),
       sources: [TEST_SOURCE],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     try {
@@ -220,6 +222,7 @@ describe("Edge: limits, authentication and origin", () => {
       sources: [TEST_SOURCE],
       sinks: [requiredSink, optionalSink],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       readinessCacheMs: 5_000,
       now: () => new Date(fakeNow),
     });
@@ -261,6 +264,7 @@ describe("Edge: limits, authentication and origin", () => {
       registry: makeRegistry(),
       sources: [TEST_SOURCE],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       logger: { stream, level: "info" },
     });
 

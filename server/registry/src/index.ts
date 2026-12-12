@@ -6,6 +6,7 @@ export {
   type CompiledRegistry,
   type CoreValidationResult,
   type LoadRegistryOptions,
+  type RegistryPrivacyPolicy,
   type TrackValidationResult,
 } from "./loader.ts";
 export {

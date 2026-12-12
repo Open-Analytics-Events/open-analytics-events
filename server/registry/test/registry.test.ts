@@ -191,6 +191,40 @@ describe("C13: registry lint rules (passing and failing fixtures)", () => {
     expect(res.warnings.some((w) => w.rule === 6)).toBe(true);
   });
 
+  it("Rule 6: direct properties must remain valid after hashing or dropping", () => {
+    const invalidDefinitions: Record<string, unknown>[] = [
+      { type: "number", "x-oae-pii": "direct" },
+      { type: "string", format: "email", "x-oae-pii": "direct" },
+      { type: "string", pattern: "^x", "x-oae-pii": "direct" },
+      { type: "string", enum: ["x"], "x-oae-pii": "direct" },
+    ];
+    for (const definition of invalidDefinitions) {
+      const dir = copyExampleRegistry();
+      const p = join(dir, "events/track/order_completed/1.0.0.schema.json");
+      const schema = JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>;
+      const inner = (schema.properties as Record<string, Record<string, unknown>>).properties!;
+      (inner.properties as Record<string, unknown>).contact = definition;
+      writeFileSync(p, JSON.stringify(schema, null, 2));
+      rmSync(join(dir, "registry.lock"));
+      lockRegistry(dir);
+      const res = lintRegistry(dir);
+      expect(res.errors.some((e) => e.rule === 6 && e.message.includes("contact"))).toBe(true);
+    }
+
+    const dir = copyExampleRegistry();
+    const p = join(dir, "events/track/order_completed/1.0.0.schema.json");
+    const schema = JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>;
+    const inner = (schema.properties as Record<string, Record<string, unknown>>).properties!;
+    (inner.properties as Record<string, unknown>).order_id = {
+      type: "string",
+      "x-oae-pii": "direct",
+    };
+    writeFileSync(p, JSON.stringify(schema, null, 2));
+    rmSync(join(dir, "registry.lock"));
+    lockRegistry(dir);
+    expect(lintRegistry(dir).errors.some((e) => e.rule === 6)).toBe(true);
+  });
+
   it("Rule 7: rejects slug collisions between two registry names", () => {
     const dir = copyExampleRegistry();
     const planPath = join(dir, "plan.yaml");
@@ -369,5 +403,21 @@ describe("review fixes", () => {
     writeFileSync(join(dir, "events/page/home/1.0.0.schema.json"), JSON.stringify(schema));
     const reg = loadRegistry(dir);
     expect(reg.validateTrack("home", {})).toEqual({ matched: false });
+  });
+
+  it("lint: rejects a direct annotation anywhere the collector would not act on it", () => {
+    const dir = copyExampleRegistry();
+    const path = join(dir, "events/track/order_completed/2.0.0.schema.json");
+    const schema = JSON.parse(readFileSync(path, "utf8"));
+    schema.properties.properties.properties.buyer = {
+      type: "object",
+      properties: { email: { type: "string", "x-oae-pii": "direct" } },
+      "x-oae-pii": "none",
+    };
+    writeFileSync(path, JSON.stringify(schema));
+    const res = lintRegistry(dir);
+    expect(res.errors.filter((e) => e.rule === 6).map((e) => e.message)).toEqual([
+      expect.stringContaining("/properties/properties/properties/buyer/properties/email"),
+    ]);
   });
 });

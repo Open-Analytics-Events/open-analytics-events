@@ -59,6 +59,7 @@ describe("Publish", () => {
       ],
       sinks: [httpSink],
       partitionSecret: config.partitionSecret,
+      piiSecret: "test-pii-secret",
     });
 
     const receiverUrl = await app.listen({ host: "127.0.0.1", port: 0 });
@@ -111,6 +112,7 @@ describe("Publish", () => {
       sources: [source],
       sinks: [mainSink, dlqSink],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     try {
@@ -194,6 +196,7 @@ describe("Publish", () => {
       ],
       sinks: [mainSink],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       logger: { stream, level: "warn" },
     });
 
@@ -247,6 +250,7 @@ describe("Publish", () => {
       ],
       sinks: [failingRequired],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     try {
@@ -287,6 +291,7 @@ describe("Publish", () => {
       ],
       sinks: [failingOptional],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     try {
@@ -319,6 +324,7 @@ describe("Publish", () => {
       ],
       sinks: [createHttpSink({ name: "http", url: sinkServer.url, required: true })],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     const url = await app.listen({ host: "127.0.0.1", port: 0 });

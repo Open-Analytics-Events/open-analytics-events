@@ -48,6 +48,7 @@ describe("Deduplication in the memory store (C7)", () => {
       sources: [SOURCE_A, SOURCE_B],
       sinks: [sink],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
     });
 
     try {
@@ -107,6 +108,7 @@ describe("Deduplication in the memory store (C7)", () => {
       sources: [SOURCE_A],
       sinks: [sink],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       retry: { maxRetries: 0, baseDelayMs: 1 },
     });
 
@@ -169,6 +171,7 @@ describe("Deduplication in the memory store (C7)", () => {
       sources: [SOURCE_A],
       sinks: [sink],
       partitionSecret: "test-secret",
+      piiSecret: "test-pii-secret",
       dedupTtlMs: parseDurationMs("10m"),
       now: () => new Date(nowMs),
     });

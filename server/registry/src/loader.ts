@@ -16,6 +16,12 @@ export interface CoreValidationResult {
   readonly errors?: readonly ErrorObject[];
 }
 
+export interface RegistryPrivacyPolicy {
+  /** Every one of these must be granted for the event to be published. */
+  readonly consentCategories: readonly string[];
+  readonly directProperties: readonly string[];
+}
+
 export type TrackValidationResult =
   | {
       readonly matched: true;
@@ -24,10 +30,16 @@ export type TrackValidationResult =
       readonly version: string;
       readonly dataschema: string;
       readonly deprecated: boolean;
+      readonly privacy: RegistryPrivacyPolicy;
     }
   | {
       readonly matched: true;
       readonly valid: false;
+      readonly major: number;
+      readonly version: string;
+      readonly dataschema: string;
+      readonly deprecated: boolean;
+      readonly privacy: RegistryPrivacyPolicy;
       readonly errors: readonly ErrorObject[];
     }
   | {
@@ -40,7 +52,39 @@ interface CompiledMajor {
   readonly status: "active" | "deprecated" | "draft";
   readonly sunset?: string;
   readonly dataschema: string;
+  readonly privacy: RegistryPrivacyPolicy;
   readonly validate: ValidateFunction;
+}
+
+function privacyPolicy(schema: Record<string, unknown>): RegistryPrivacyPolicy {
+  const consentCategory =
+    typeof schema["x-oae-consent"] === "string" ? schema["x-oae-consent"] : undefined;
+  const topProperties = schema.properties;
+  const propertySchema =
+    topProperties !== null && typeof topProperties === "object" && !Array.isArray(topProperties)
+      ? (topProperties as Record<string, unknown>).properties
+      : undefined;
+  const properties =
+    propertySchema !== null && typeof propertySchema === "object" && !Array.isArray(propertySchema)
+      ? (propertySchema as Record<string, unknown>).properties
+      : undefined;
+  const directProperties: string[] = [];
+  if (properties !== null && typeof properties === "object" && !Array.isArray(properties)) {
+    for (const [name, definition] of Object.entries(properties)) {
+      if (
+        definition !== null &&
+        typeof definition === "object" &&
+        !Array.isArray(definition) &&
+        (definition as Record<string, unknown>)["x-oae-pii"] === "direct"
+      ) {
+        directProperties.push(name);
+      }
+    }
+  }
+  return {
+    consentCategories: consentCategory !== undefined ? [consentCategory] : [],
+    directProperties,
+  };
 }
 
 export interface CompiledRegistry {
@@ -160,6 +204,7 @@ export function loadRegistry(
       status: ev.status,
       ...(ev.sunset !== undefined ? { sunset: ev.sunset } : {}),
       dataschema: ev.uri,
+      privacy: privacyPolicy(ev.schema),
       validate,
     });
     trackBySlug.set(ev.slug, list);
@@ -183,7 +228,11 @@ export function loadRegistry(
       const ok = Boolean(entry.validate(data));
       return ok
         ? { valid: true, dataschema: entry.uri }
-        : { valid: false, dataschema: entry.uri, errors: entry.validate.errors ?? [] };
+        : {
+            valid: false,
+            dataschema: entry.uri,
+            errors: entry.validate.errors ?? [],
+          };
     },
     validateTrack(eventSlug: string, data: unknown, now = new Date()): TrackValidationResult {
       const candidates = trackBySlug.get(eventSlug);
@@ -204,13 +253,30 @@ export function loadRegistry(
             version: candidate.version,
             dataschema: candidate.dataschema,
             deprecated: candidate.status === "deprecated",
+            privacy: candidate.privacy,
           };
         }
         if (firstErrors.length === 0) {
           firstErrors = candidate.validate.errors ?? [];
         }
       }
-      return { matched: true, valid: false, errors: firstErrors };
+      const candidate = usable[0]!;
+      // Which major a rejected event was written for is unknown, so it gets the rules of all of them.
+      const consentCategories = new Set(usable.flatMap((major) => major.privacy.consentCategories));
+      const directProperties = new Set(usable.flatMap((major) => major.privacy.directProperties));
+      return {
+        matched: true,
+        valid: false,
+        major: candidate.major,
+        version: candidate.version,
+        dataschema: candidate.dataschema,
+        deprecated: candidate.status === "deprecated",
+        privacy: {
+          consentCategories: [...consentCategories],
+          directProperties: [...directProperties],
+        },
+        errors: firstErrors,
+      };
     },
   };
 }

@@ -4,8 +4,9 @@ import {
   type IngestMessage,
   type OaeCloudEvent,
 } from "@openanalyticsevents/server-core";
-import type { CompiledRegistry } from "@openanalyticsevents/server-registry";
+import type { CompiledRegistry, RegistryPrivacyPolicy } from "@openanalyticsevents/server-registry";
 import type { ProblemError, SourceConfig } from "../types.ts";
+import { NO_SCHEMA_PRIVACY } from "./stage8-privacy.ts";
 import { ajvErrorsToProblemErrors } from "./stage4-shape.ts";
 import type { TypeResolutionResult } from "./stage6-resolve.ts";
 
@@ -15,11 +16,18 @@ export type SchemaValidationResult =
       readonly cloudEvent: OaeCloudEvent;
       readonly quarantine: boolean;
       readonly deprecated: boolean;
+      /** A track event that no planned schema applies to. */
+      readonly unplanned: boolean;
+      readonly privacy: RegistryPrivacyPolicy;
     }
   | {
       readonly ok: false;
       readonly code: "schema_violation" | "unplanned_event";
       readonly errors: readonly ProblemError[];
+      readonly rejection?: {
+        readonly cloudEvent: OaeCloudEvent;
+        readonly privacy: RegistryPrivacyPolicy;
+      };
     };
 
 /**
@@ -71,7 +79,12 @@ export function validateEventSchema(
         return {
           ok: false,
           code: "unplanned_event",
-          errors: [{ pointer: "/event", message: `No active schema for "${message.event ?? ""}"` }],
+          errors: [
+            {
+              pointer: "/event",
+              message: `No active schema for "${message.event ?? ""}"`,
+            },
+          ],
         };
       }
       const coreResult = registry.validateCore("track", dataView);
@@ -84,14 +97,22 @@ export function validateEventSchema(
         cloudEvent,
         quarantine: source.unplannedMode === "quarantine",
         deprecated: false,
+        unplanned: true,
+        privacy: NO_SCHEMA_PRIVACY,
       };
     }
 
     if (!trackResult.valid) {
+      const cloudEvent = fromIngest(message, {
+        ...baseFromIngest,
+        planned: { slug: resolution.eventSlug, major: trackResult.major },
+        dataschema: trackResult.dataschema,
+      });
       return {
         ok: false,
         code: "schema_violation",
         errors: ajvErrorsToProblemErrors(trackResult.errors),
+        rejection: { cloudEvent, privacy: trackResult.privacy },
       };
     }
 
@@ -105,6 +126,8 @@ export function validateEventSchema(
       cloudEvent,
       quarantine: false,
       deprecated: trackResult.deprecated,
+      unplanned: false,
+      privacy: trackResult.privacy,
     };
   }
 
@@ -130,5 +153,7 @@ export function validateEventSchema(
     cloudEvent,
     quarantine: resolution.kind === "quarantine",
     deprecated: false,
+    unplanned: message.type === "track",
+    privacy: NO_SCHEMA_PRIVACY,
   };
 }
