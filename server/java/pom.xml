@@ -14,6 +14,7 @@
     <jackson.version>3.3.0</jackson.version>
     <json-schema-validator.version>3.0.9</json-schema-validator.version>
     <snakeyaml.version>2.7</snakeyaml.version>
+    <uuid-creator.version>6.1.1</uuid-creator.version>
   </properties>
   <dependencyManagement><dependencies>
     <dependency><groupId>org.junit</groupId><artifactId>junit-bom</artifactId><version>${junit.version}</version><type>pom</type><scope>import</scope></dependency>

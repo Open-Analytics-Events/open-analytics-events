@@ -1,11 +1,13 @@
 package io.openanalyticsevents.receiver;
 
+import com.github.f4b6a3.uuid.factory.standard.TimeOrderedEpochFactory;
 import com.networknt.schema.Schema;
 import io.openanalyticsevents.io.EventSink;
 import io.openanalyticsevents.io.OaeEvent;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.text.Normalizer;
 import java.time.Clock;
 import java.time.DateTimeException;
@@ -49,6 +51,9 @@ public final class OaeReceiver {
   private final JsonMapper mapper = IngestSchemas.mapper();
   private final Map<String, Schema> schemas = new HashMap<>();
   private final AtomicLong quarantineDropped = new AtomicLong();
+  // UUIDv7 ({@code CE-id}), made as in the Java client.
+  private final TimeOrderedEpochFactory messageIds =
+      new TimeOrderedEpochFactory(new SecureRandom());
 
   private OaeReceiver(Builder builder) {
     sources = List.copyOf(builder.sources);
@@ -262,8 +267,7 @@ public final class OaeReceiver {
         quarantine = source.unplannedMode() == Source.UnplannedMode.QUARANTINE;
       }
     }
-    if (!message.has("messageId"))
-      message.put("messageId", MessageIds.next(intake.receivedAt().toEpochMilli()));
+    if (!message.has("messageId")) message.put("messageId", messageIds.create().toString());
     String receivedAt = TIME.format(intake.receivedAt());
     ObjectNode data = dataFor(message, receivedAt, source.keepIp());
     Registry.Version selected = null;
