@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
 import type { IngestMessage } from "@openanalyticsevents/server-core";
+import { v7 as uuidv7 } from "uuid";
 
 export interface NormalizedMessage {
   readonly message: IngestMessage;
@@ -20,7 +20,7 @@ export function normalizeMessage(
   },
 ): NormalizedMessage {
   const generatedId = message.messageId === undefined || message.messageId.length === 0;
-  const messageId = generatedId ? (options.generateId?.() ?? randomUUID()) : message.messageId;
+  const messageId = generatedId ? (options.generateId?.() ?? uuidv7()) : message.messageId;
 
   const next: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(message)) {

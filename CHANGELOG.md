@@ -4,6 +4,8 @@ One line per completed plan step, newest first. Format: `- YYYY-MM-DD — PLAN-N
 
 ## Unreleased
 
+- 2026-12-12 — Collector: a message sent without a `messageId` now gets a UUIDv7 (`CE-id`) instead of a UUIDv4; adds `uuid` 14. `just verify` green (`work/tmp/logs/uuid7-verify.log`).
+
 - 2026-12-12 — PLAN-17 review: fixed what the tests missed. Without a partition secret every message was rejected as `schema_violation` (now refused at build, as are duplicate or empty write keys); responses had no CORS headers, so browsers could not read them; `traceparent` was not validated and the request header applied to batch items; a batch item that was not an object answered 500; trailing content after the JSON was accepted; generated ids were UUIDv4, not v7; dead-lettered events had no `dlqreason`; a sink that threw answered 500 and the timeout completed the sink's own future; a date-only `sunset` moved by a day west of UTC; schema references were not compiled at load; 405 lacked `Allow`; `Source.toString()` printed the write key. Libraries are now the latest stable (networknt 3, Jackson 3, SnakeYAML 2.7); `Registry.load(Path)` replaces the overloads that took an `ObjectMapper`. The TCK test now checks `timeChecks`. `just verify` green (`work/tmp/logs/PLAN-17-review-verify.log`).
 
 - 2026-12-12 — PLAN-17 step 2: added the minimal Java registry, exact-JSON CloudEvents mapping, asynchronous sinks with timeout and dead-letter routing, receiver TCK and HTTP-host coverage, dependency-boundary checks, ADR-004 amendment, and Justfile integration.
