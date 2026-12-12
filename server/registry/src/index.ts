@@ -1,5 +1,13 @@
 export { createRegistryAjv, collectOaeKeywords } from "./ajv.ts";
-export { actualBump, bumpSatisfies, maxBump, requiredBump, type BumpLevel } from "./compat.ts";
+export {
+  actualBump,
+  bumpSatisfies,
+  diffSchemas,
+  maxBump,
+  requiredBump,
+  type BumpLevel,
+  type DiffResult,
+} from "./compat.ts";
 export { lintRegistry, type LintIssue, type LintResult } from "./lint.ts";
 export {
   loadRegistry,

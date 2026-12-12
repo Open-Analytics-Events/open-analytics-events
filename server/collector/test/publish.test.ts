@@ -2,7 +2,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { send } from "./helpers.ts";
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry, lockRegistry } from "@openanalyticsevents/server-registry";
 import { loadReceiverConfig, runReceiverTck, startSinkServer } from "@openanalyticsevents/testkit";
 import { sendEvent as sendNodeExample } from "../../../examples/node/send.ts";
 import {
@@ -29,6 +29,7 @@ function buildCombinedTckRegistry(dir: string): string {
   cpSync(join(REGISTRY_DIR, "core"), join(dir, "core"), { recursive: true });
   cpSync(join(TCK_REGISTRY_DIR, "events"), join(dir, "events"), { recursive: true });
   cpSync(join(TCK_REGISTRY_DIR, "plan.yaml"), join(dir, "plan.yaml"));
+  lockRegistry(dir);
   return dir;
 }
 

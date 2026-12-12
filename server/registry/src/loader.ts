@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { slug, type CoreCallType } from "@openanalyticsevents/server-core";
 import { createRegistryAjv } from "./ajv.ts";
-import { CORE_CALLS } from "./lock.ts";
+import { checkLock, CORE_CALLS, readLock } from "./lock.ts";
 import { compareSemver, loadPlan, parseSemver, schemaUri, type Plan } from "./plan.ts";
 
 export interface LoadRegistryOptions {
@@ -110,6 +110,11 @@ export function loadRegistry(
 ): CompiledRegistry {
   const allowDraft = options.allowDraft ?? false;
   const plan = loadPlan(registryDir);
+  const lockIssues = checkLock(registryDir, plan, readLock(registryDir));
+  if (lockIssues.length > 0) {
+    const detail = lockIssues.map((issue) => `${issue.path}: ${issue.message}`).join("; ");
+    throw new Error(`registry.lock check failed: ${detail}`);
+  }
 
   const coreRaw = new Map<CoreCallType, { uri: string; schema: Record<string, unknown> }>();
   const allSchemas: unknown[] = [];

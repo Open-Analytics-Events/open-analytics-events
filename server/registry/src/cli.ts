@@ -1,7 +1,9 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { slug, typeFor } from "@openanalyticsevents/server-core";
+import { diffSchemas } from "./compat.ts";
 import { lintRegistry } from "./lint.ts";
 import { lockRegistry } from "./lock.ts";
 import { loadPlan } from "./plan.ts";
@@ -19,7 +21,7 @@ const DEFAULT_IO: CliIo = {
 export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): number {
   const [group, cmd, ...rest] = argv;
   if (group !== "registry") {
-    io.stderr("Usage: oae registry <lint|lock|slug> [args]");
+    io.stderr("Usage: oae registry <lint|lock|slug|diff> [args]");
     return 2;
   }
 
@@ -85,6 +87,23 @@ export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): number 
     io.stdout(`slug: ${s}`);
     io.stdout(`type: ${t}`);
     return 0;
+  }
+
+  if (cmd === "diff") {
+    const [fileA, fileB] = rest;
+    if (!fileA || !fileB) {
+      io.stderr("Usage: oae registry diff <old-schema> <new-schema>");
+      return 2;
+    }
+    try {
+      const schemaA = JSON.parse(readFileSync(resolve(fileA), "utf8")) as unknown;
+      const schemaB = JSON.parse(readFileSync(resolve(fileB), "utf8")) as unknown;
+      io.stdout(diffSchemas(schemaA, schemaB));
+      return 0;
+    } catch (err) {
+      io.stderr(`diff failed: ${err instanceof Error ? err.message : String(err)}`);
+      return 1;
+    }
   }
 
   io.stderr(`Unknown command: oae registry ${cmd ?? ""}`);

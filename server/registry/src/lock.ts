@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { slug } from "@openanalyticsevents/server-core";
-import { loadPlan, schemaUri } from "./plan.ts";
+import { loadPlan, schemaUri, uriToRelPath, type Plan } from "./plan.ts";
 
 export const CORE_CALLS = ["identify", "track", "page", "screen", "group", "alias"] as const;
 
@@ -42,45 +42,108 @@ export interface LockResult {
   readonly lock: RegistryLock;
 }
 
+export interface SchemaFile {
+  readonly rel: string;
+  readonly uri: string;
+}
+
+/** An event schema is stored as `<version>.schema.json` or `<version>.json`; the URI is the same. */
+function existingRel(registryDir: string, rel: string): string {
+  if (existsSync(join(registryDir, rel))) return rel;
+  const short = rel.replace(/\.schema\.json$/, ".json");
+  return existsSync(join(registryDir, short)) ? short : rel;
+}
+
+/** Every published schema: the core schemas and each planned version that is not a draft. */
+function publishedSchemas(registryDir: string, plan: Plan): SchemaFile[] {
+  const rels = CORE_CALLS.map((call) => `core/${call}/1.0.0.schema.json`) as string[];
+  for (const ev of plan.events) {
+    const slugResult = slug(ev.name);
+    if (!slugResult.ok) continue;
+    for (const ver of ev.versions) {
+      if (ver.status === "draft") continue;
+      rels.push(
+        existingRel(
+          registryDir,
+          `events/${ev.call}/${slugResult.value}/${ver.version}.schema.json`,
+        ),
+      );
+    }
+  }
+  return rels.map((rel) => ({ rel, uri: schemaUri(plan.registry_base_url, rel) }));
+}
+
+export interface LockIssue {
+  readonly path: string;
+  readonly message: string;
+}
+
+/**
+ * Rule 4: every published schema has a lock entry, and every locked file is still there and
+ * unchanged, including versions that no longer validate anything.
+ */
+export function checkLock(registryDir: string, plan: Plan, lock: RegistryLock): LockIssue[] {
+  const issues: LockIssue[] = [];
+  for (const { rel, uri } of publishedSchemas(registryDir, plan)) {
+    // A missing file is reported as a missing schema, not as a lock problem.
+    if (!(uri in lock) && existsSync(join(registryDir, rel))) {
+      issues.push({
+        path: rel,
+        message: `Published schema is not in registry.lock; run "oae registry lock"`,
+      });
+    }
+  }
+  for (const [uri, expectedHash] of Object.entries(lock)) {
+    const locked = uriToRelPath(plan.registry_base_url, uri);
+    if (!locked) {
+      issues.push({
+        path: "registry.lock",
+        message: `Locked URI "${uri}" does not match registry_base_url "${plan.registry_base_url}"`,
+      });
+      continue;
+    }
+    const rel = existingRel(registryDir, locked);
+    const full = join(registryDir, rel);
+    if (!existsSync(full)) {
+      issues.push({ path: rel, message: `Locked file missing: ${rel} (${uri})` });
+      continue;
+    }
+    const actualHash = sha256File(full);
+    if (actualHash !== expectedHash) {
+      issues.push({
+        path: rel,
+        message: `Locked file changed: ${rel} (expected ${expectedHash}, got ${actualHash})`,
+      });
+    }
+  }
+  return issues;
+}
+
 /**
  * Adds sha256 hashes for new published schema versions (core + non-draft planned events).
  * Never rewrites an existing entry in `registry.lock` (Rule 4).
  */
 export function lockRegistry(registryDir: string): LockResult {
   const plan = loadPlan(registryDir);
-  const existing = readLock(registryDir);
-  const next: RegistryLock = { ...existing };
+  const next: RegistryLock = { ...readLock(registryDir) };
   const added: string[] = [];
-
-  for (const call of CORE_CALLS) {
-    const rel = `core/${call}/1.0.0.schema.json`;
-    const full = join(registryDir, rel);
-    if (!existsSync(full)) continue;
-    const uri = schemaUri(plan.registry_base_url, rel);
-    if (!(uri in next)) {
-      next[uri] = sha256File(full);
-      added.push(uri);
-    }
-  }
 
   for (const ev of plan.events) {
     const slugResult = slug(ev.name);
     if (!slugResult.ok) {
       throw new Error(`Invalid event name "${ev.name}": ${slugResult.code}`);
     }
-    const evSlug = slugResult.value;
-    for (const ver of ev.versions) {
-      if (ver.status === "draft") continue;
-      const rel = `events/${ev.call}/${evSlug}/${ver.version}.schema.json`;
-      const full = join(registryDir, rel);
-      if (!existsSync(full)) {
-        throw new Error(`Missing schema file for ${ev.name} ${ver.version}: ${rel}`);
-      }
-      const uri = schemaUri(plan.registry_base_url, rel);
-      if (!(uri in next)) {
-        next[uri] = sha256File(full);
-        added.push(uri);
-      }
+  }
+
+  for (const { rel, uri } of publishedSchemas(registryDir, plan)) {
+    const full = join(registryDir, rel);
+    if (!existsSync(full)) {
+      if (rel.startsWith("core/")) continue;
+      throw new Error(`Missing schema file: ${rel}`);
+    }
+    if (!(uri in next)) {
+      next[uri] = sha256File(full);
+      added.push(uri);
     }
   }
 

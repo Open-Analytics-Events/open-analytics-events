@@ -14,7 +14,7 @@ import {
 } from "@opentelemetry/sdk-trace-base";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { OaeCloudEvent } from "@openanalyticsevents/server-core";
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry, lockRegistry } from "@openanalyticsevents/server-registry";
 import { createCollectorApp, type Sink, type SourceConfig } from "../src/index.ts";
 import { send } from "./helpers.ts";
 
@@ -120,6 +120,8 @@ function consentRegistry(): string {
   const schema = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
   schema["x-oae-consent"] = "analytics";
   writeFileSync(path, JSON.stringify(schema, null, 2));
+  rmSync(join(dir, "registry.lock"), { force: true });
+  lockRegistry(dir);
   return dir;
 }
 

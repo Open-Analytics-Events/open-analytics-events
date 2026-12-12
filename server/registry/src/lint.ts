@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { slug } from "@openanalyticsevents/server-core";
 import { createRegistryAjv } from "./ajv.ts";
 import { actualBump, bumpSatisfies, requiredBump } from "./compat.ts";
-import { CORE_CALLS, readLock, sha256File } from "./lock.ts";
-import { compareSemver, loadPlan, schemaUri, uriToRelPath } from "./plan.ts";
+import { checkLock, CORE_CALLS, readLock } from "./lock.ts";
+import { compareSemver, loadPlan, schemaUri } from "./plan.ts";
 
 export interface LintIssue {
   readonly rule: number;
@@ -107,7 +107,6 @@ export function lintRegistry(registryDir: string): LintResult {
   }
 
   // Load all core schemas and planned event schemas.
-  const draftRels = new Set<string>();
   const loadedSchemas: {
     rel: string;
     expectedUri: string;
@@ -172,7 +171,6 @@ export function lintRegistry(registryDir: string): LintResult {
         const schema = JSON.parse(readFileSync(full, "utf8")) as Record<string, unknown>;
         const expectedUri = schemaUri(plan.registry_base_url, rel);
         loadedSchemas.push({ rel, expectedUri, schema });
-        if (ver.status === "draft") draftRels.add(rel);
         versionsList.push({ version: ver.version, rel, schema });
 
         // Rule 3: planned event schema MUST allOf the core schema of its call.
@@ -305,48 +303,8 @@ export function lintRegistry(registryDir: string): LintResult {
 
   // Rule 4: Published files are immutable (registry.lock).
   try {
-    const lock = readLock(registryDir);
-    // A published (non-draft) schema without a lock entry is not yet protected.
-    for (const { rel, expectedUri } of loadedSchemas) {
-      if (!(expectedUri in lock) && !draftRels.has(rel)) {
-        errors.push({
-          rule: 4,
-          severity: "error",
-          path: rel,
-          message: `Published schema is not in registry.lock; run "oae registry lock"`,
-        });
-      }
-    }
-    for (const [uri, expectedHash] of Object.entries(lock)) {
-      const rel = uriToRelPath(plan.registry_base_url, uri);
-      if (!rel) {
-        errors.push({
-          rule: 4,
-          severity: "error",
-          path: "registry.lock",
-          message: `Locked URI "${uri}" does not match registry_base_url "${plan.registry_base_url}"`,
-        });
-        continue;
-      }
-      const full = join(registryDir, rel);
-      if (!existsSync(full)) {
-        errors.push({
-          rule: 4,
-          severity: "error",
-          path: rel,
-          message: `Locked file missing: ${rel} (${uri})`,
-        });
-        continue;
-      }
-      const actualHash = sha256File(full);
-      if (actualHash !== expectedHash) {
-        errors.push({
-          rule: 4,
-          severity: "error",
-          path: rel,
-          message: `Locked file changed: ${rel} (expected ${expectedHash}, got ${actualHash})`,
-        });
-      }
+    for (const issue of checkLock(registryDir, plan, readLock(registryDir))) {
+      errors.push({ rule: 4, severity: "error", ...issue });
     }
   } catch (err) {
     errors.push({

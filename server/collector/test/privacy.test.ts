@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry, lockRegistry } from "@openanalyticsevents/server-registry";
 import type { OaeCloudEvent } from "@openanalyticsevents/server-core";
 import {
   applyPrivacy,
@@ -38,6 +38,8 @@ function privacyRegistry(consentCategory?: string): string {
   };
   if (consentCategory !== undefined) schema["x-oae-consent"] = consentCategory;
   writeFileSync(path, JSON.stringify(schema, null, 2));
+  rmSync(join(dir, "registry.lock"), { force: true });
+  lockRegistry(dir);
   return dir;
 }
 
@@ -278,6 +280,8 @@ describe("privacy edge cases", () => {
     };
     older["x-oae-consent"] = "marketing";
     writeFileSync(join(dir, "1.0.0.schema.json"), JSON.stringify(older));
+    rmSync(join(registry, "registry.lock"), { force: true });
+    lockRegistry(registry);
 
     const events: OaeCloudEvent[] = [];
     const dead: OaeCloudEvent[] = [];

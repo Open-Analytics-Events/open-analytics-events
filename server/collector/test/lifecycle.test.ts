@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { afterEach, describe, expect, it } from "vitest";
+import { lockRegistry } from "@openanalyticsevents/server-registry";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const REGISTRY_DIR = join(REPO_ROOT, "registry");
@@ -186,6 +187,7 @@ describe("Lifecycle: SIGHUP reload (C15), SIGTERM drain (C16)", () => {
         ].join("\n"),
         "utf8",
       );
+      lockRegistry(regDir);
 
       collector.proc.kill("SIGHUP");
       await collector.waitForEvent("reloaded");
@@ -204,12 +206,23 @@ describe("Lifecycle: SIGHUP reload (C15), SIGTERM drain (C16)", () => {
       });
       expect(r2.status).toBe(200);
 
-      // 4. Break the schema and send SIGHUP -> reload fails, previous registry keeps serving.
+      // 4. A schema that matches its lock entry but does not compile -> reload fails.
       const validSchema = readFileSync(join(btnDir, "1.0.0.json"), "utf8");
+      const validLock = readFileSync(join(regDir, "registry.lock"), "utf8");
       writeFileSync(join(btnDir, "1.0.0.json"), "{ not valid json", "utf8");
+      rmSync(join(regDir, "registry.lock"));
+      lockRegistry(regDir);
       collector.proc.kill("SIGHUP");
-      const schemaFailure = await collector.waitForEvent("reload_failed");
-      expect(String(schemaFailure.error)).toContain("JSON");
+      const compileFailure = await collector.waitForEvent("reload_failed");
+      expect(String(compileFailure.error)).toContain("JSON");
+      writeFileSync(join(regDir, "registry.lock"), validLock, "utf8");
+
+      // Tamper with a published schema without updating registry.lock and send SIGHUP ->
+      // reload fails the lock check, previous registry keeps serving.
+      writeFileSync(join(btnDir, "1.0.0.json"), `${validSchema}\n`, "utf8");
+      collector.proc.kill("SIGHUP");
+      const lockFailure = await collector.waitForEvent("reload_failed");
+      expect(String(lockFailure.error)).toContain("registry.lock");
 
       const r3 = await fetch(`${collector.url}/v1/track`, {
         method: "POST",

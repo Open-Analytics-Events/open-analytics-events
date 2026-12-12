@@ -2,10 +2,13 @@
 
 An open format and transport for product analytics events, backed by a library ecosystem.
 
-M1 is complete. The browser, Node, and Java clients pass TCK 1.2.0.
+M1 and M2 are complete. The browser, Node, and Java clients pass TCK 1.2.0, and the TypeScript
+collector and registry meet the v1 definition of done.
 The [format](spec/README.md) defines the model, HTTP/JSON binding, schemas, and TCK.
 The [engineering spec](docs/OAE-spec.md) describes the format and server behaviour. The
 [roadmap](docs/plans/ROADMAP.md) lists the plans in order.
+
+Operations guides: [erasure](docs/erasure.md) · [registry deployment and signature verification](docs/registry-deployment.md).
 
 ## Send a first event
 
@@ -43,6 +46,45 @@ The repository contains [spec/](spec/README.md), the [TypeScript workspace](clie
 and the [Java Maven modules](clients/java/README.md). Decisions are in [docs/adr](docs/adr/README.md).
 The project is licensed under [Apache-2.0](LICENSE). For now one maintainer governs the format; there is
 no shared governance yet. Nothing is published yet.
+
+## Run the collector locally
+
+After `mise x -- just install-ts`, start the collector with the example registry and an NDJSON sink
+(under ten commands from a clean checkout, including setup). It listens on port 8080:
+
+```sh
+mkdir -p work/tmp
+cat > work/tmp/quickstart-sources.yaml <<'EOF'
+sinks:
+  - name: file
+    type: ndjson
+    required: true
+    options:
+      path: work/tmp/quickstart-events.ndjson
+sources:
+  - id: web-main
+    write_key_env: OAE_KEY_WEB_MAIN
+    unplanned_mode: quarantine
+    pii_action: hash
+    keep_ip: false
+EOF
+
+OTEL_SDK_DISABLED=true OAE_REGISTRY_DIR=./registry OAE_SOURCES_FILE=work/tmp/quickstart-sources.yaml \
+  OAE_PARTITION_SECRET=dev-partition-secret OAE_PII_SECRET=dev-pii-secret OAE_KEY_WEB_MAIN=wk_local \
+  mise x -- node server/collector/src/cli.ts &
+COLLECTOR_PID=$!
+
+curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -u wk_local: -H 'Content-Type: application/json' \
+  --data '{"type":"track","userId":"u_1","event":"Order Completed","properties":{"order_id":"ord_1","revenue":42.5,"currency":"USD","item_count":2}}' \
+  http://127.0.0.1:8080/v1/track
+
+cat work/tmp/quickstart-events.ndjson
+kill "$COLLECTOR_PID"
+```
+
+Segment-compatible server libraries work by pointing them at this host. The collector does not accept
+compressed request bodies, so turn compression off where a library enables it (for
+`@rudderstack/rudder-sdk-node`: `gzip: false`).
 
 ## Local testing endpoint
 

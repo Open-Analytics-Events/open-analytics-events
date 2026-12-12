@@ -1,6 +1,7 @@
 import { parseSemver } from "./plan.ts";
 
 export type BumpLevel = "patch" | "minor" | "major";
+export type DiffResult = BumpLevel | "none";
 
 const BUMP_RANK: Record<BumpLevel, number> = {
   patch: 0,
@@ -213,4 +214,12 @@ export function requiredBump(prev: unknown, next: unknown): BumpLevel {
   }
 
   return bump;
+}
+
+/**
+ * Computes the semver bump required between two schemas, or `"none"` when they are identical.
+ */
+export function diffSchemas(prev: unknown, next: unknown): DiffResult {
+  if (deepEqual(prev, next)) return "none";
+  return requiredBump(prev, next);
 }

@@ -401,6 +401,7 @@ describe("review fixes", () => {
     delete schema.properties;
     mkdirSync(join(dir, "events/page/home"), { recursive: true });
     writeFileSync(join(dir, "events/page/home/1.0.0.schema.json"), JSON.stringify(schema));
+    lockRegistry(dir);
     const reg = loadRegistry(dir);
     expect(reg.validateTrack("home", {})).toEqual({ matched: false });
   });
@@ -419,5 +420,150 @@ describe("review fixes", () => {
     expect(res.errors.filter((e) => e.rule === 6).map((e) => e.message)).toEqual([
       expect.stringContaining("/properties/properties/properties/buyer/properties/email"),
     ]);
+  });
+});
+
+describe("oae registry diff", () => {
+  const baseSchema = {
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    title: "Order Completed",
+    type: "object",
+    properties: {
+      properties: {
+        type: "object",
+        required: ["order_id"],
+        properties: {
+          order_id: { type: "string", "x-oae-pii": "none" },
+          total: { type: "number", minimum: 0, "x-oae-pii": "none" },
+        },
+        additionalProperties: false,
+      },
+    },
+  };
+
+  function runDiff(a: unknown, b: unknown): { code: number; stdout: string[]; stderr: string[] } {
+    const dir = copyExampleRegistry();
+    const fileA = join(dir, "a.schema.json");
+    const fileB = join(dir, "b.schema.json");
+    writeFileSync(fileA, JSON.stringify(a, null, 2));
+    writeFileSync(fileB, JSON.stringify(b, null, 2));
+    const stdout: string[] = [];
+    const stderr: string[] = [];
+    const code = runCli(["registry", "diff", fileA, fileB], {
+      stdout: (l) => stdout.push(l),
+      stderr: (l) => stderr.push(l),
+    });
+    return { code, stdout, stderr };
+  }
+
+  it("prints none for identical schemas", () => {
+    const res = runDiff(baseSchema, structuredClone(baseSchema));
+    expect(res.code).toBe(0);
+    expect(res.stdout).toEqual(["none"]);
+  });
+
+  it("prints patch for annotation-only changes", () => {
+    const next = structuredClone(baseSchema);
+    next.title = "Order Completed (updated title)";
+    const res = runDiff(baseSchema, next);
+    expect(res.code).toBe(0);
+    expect(res.stdout).toEqual(["patch"]);
+  });
+
+  it("prints minor when adding an optional property", () => {
+    const next = structuredClone(baseSchema);
+    (next.properties.properties.properties as Record<string, unknown>).coupon = {
+      type: "string",
+      "x-oae-pii": "none",
+    };
+    const res = runDiff(baseSchema, next);
+    expect(res.code).toBe(0);
+    expect(res.stdout).toEqual(["minor"]);
+  });
+
+  it("prints major when adding a required property", () => {
+    const next = structuredClone(baseSchema);
+    next.properties.properties.required.push("total");
+    const res = runDiff(baseSchema, next);
+    expect(res.code).toBe(0);
+    expect(res.stdout).toEqual(["major"]);
+  });
+});
+
+describe("registry.lock enforcement at load", () => {
+  it("fails load when a published schema is changed after locking", () => {
+    const dir = copyExampleRegistry();
+    const path = join(dir, "events/track/order_completed/2.0.0.schema.json");
+    const schema = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+    schema.description = "tampered";
+    writeFileSync(path, JSON.stringify(schema, null, 2));
+    expect(() => loadRegistry(dir)).toThrow(/registry\.lock/);
+  });
+
+  it("fails load when a published schema has no registry.lock entry", () => {
+    const dir = copyExampleRegistry();
+    const lockPath = join(dir, "registry.lock");
+    const lock = JSON.parse(readFileSync(lockPath, "utf8")) as Record<string, string>;
+    delete lock[
+      "https://schemas.openanalyticsevents.io/oae/events/track/order_completed/2.0.0.json"
+    ];
+    writeFileSync(lockPath, JSON.stringify(lock, null, 2));
+    expect(() => loadRegistry(dir)).toThrow(/not in registry\.lock/);
+  });
+
+  it("fails load when a locked version that no longer validates anything is changed", () => {
+    const dir = copyExampleRegistry();
+    const path = join(dir, "events/track/order_completed/1.0.0.schema.json");
+    writeFileSync(path, `${readFileSync(path, "utf8")}\n`);
+    const planPath = join(dir, "plan.yaml");
+    const plan = readFileSync(planPath, "utf8");
+    const retired = plan.replace(/(version: 1\.0\.0, status: )\w+/, "$1retired");
+    expect(retired).not.toBe(plan);
+    writeFileSync(planPath, retired);
+    expect(() => loadRegistry(dir)).toThrow(/Locked file changed.*1\.0\.0/);
+  });
+
+  it("fails load when a core schema is changed or the lock file is gone", () => {
+    const dir = copyExampleRegistry();
+    const path = join(dir, "core/track/1.0.0.schema.json");
+    writeFileSync(path, `${readFileSync(path, "utf8")}\n`);
+    expect(() => loadRegistry(dir)).toThrow(/Locked file changed: core\/track/);
+    rmSync(join(dir, "registry.lock"));
+    expect(() => loadRegistry(dir)).toThrow(/not in registry\.lock/);
+  });
+
+  it("loads a draft schema without a registry.lock entry when allowDraft is true", () => {
+    const dir = copyExampleRegistry();
+    const planPath = join(dir, "plan.yaml");
+    writeFileSync(
+      planPath,
+      `${readFileSync(planPath, "utf8")}  - name: Draft Event\n    call: track\n    owner: team-web\n    versions:\n      - { version: 1.0.0, status: draft }\n`,
+    );
+    mkdirSync(join(dir, "events/track/draft_event"), { recursive: true });
+    writeFileSync(
+      join(dir, "events/track/draft_event/1.0.0.schema.json"),
+      JSON.stringify({
+        $schema: "https://json-schema.org/draft/2020-12/schema",
+        $id: "https://schemas.openanalyticsevents.io/oae/events/track/draft_event/1.0.0.json",
+        type: "object",
+        allOf: [{ $ref: "https://schemas.openanalyticsevents.io/oae/core/track/1.0.0.json" }],
+        properties: {
+          properties: {
+            type: "object",
+            properties: { label: { type: "string", "x-oae-pii": "none" } },
+            additionalProperties: false,
+          },
+        },
+      }),
+    );
+
+    const reg = loadRegistry(dir, { allowDraft: true });
+    const res = reg.validateTrack("draft_event", {
+      userId: "u_1",
+      event: "Draft Event",
+      receivedAt: "2026-12-12T00:00:00.000Z",
+      properties: { label: "ok" },
+    });
+    expect(res.matched && res.valid).toBe(true);
   });
 });
