@@ -1,0 +1,15 @@
+{
+  "name": "@openanalyticsevents/spec",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Checks of the OAE format documents: schemas and TCK cases under spec/.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "exports": "./src/format.ts",
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  }
+}

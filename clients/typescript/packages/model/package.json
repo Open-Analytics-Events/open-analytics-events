@@ -1,0 +1,22 @@
+{
+  "name": "@openanalyticsevents/model",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The domain layer of the OAE model for TypeScript: the six calls, identity, the value objects and the open objects. No delivery, no HTTP, no protobuf runtime.",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "devDependencies": {
+    "@bufbuild/protobuf": "2.17.0",
+    "@openanalyticsevents/proto": "workspace:*",
+    "@openanalyticsevents/spec": "workspace:*",
+    "@types/node": "24.10.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.openanalyticsevents.io/oae/events/track/order_completed/2.0.0.json",
+  "title": "Order Completed",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://schemas.openanalyticsevents.io/oae/core/track/1.0.0.json"
+    }
+  ],
+  "properties": {
+    "properties": {
+      "type": "object",
+      "required": ["order_id", "revenue", "currency", "item_count"],
+      "properties": {
+        "order_id": { "type": "string", "x-oae-pii": "none" },
+        "revenue": { "type": "number", "minimum": 0, "x-oae-pii": "none" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "x-oae-pii": "none" },
+        "item_count": { "type": "integer", "minimum": 1, "x-oae-pii": "none" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@openanalyticsevents/proto",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The OAE model as generated TypeScript (protobuf-es), from spec/proto. Never edited by hand.",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/gen/*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.17.0"
+  }
+}

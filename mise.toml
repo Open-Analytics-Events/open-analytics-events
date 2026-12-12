@@ -1,0 +1,13 @@
+# Oldest mise that may use this file.
+min_version = "2026.12.2"
+
+[env]
+# Temporary files stay in the repository. The exec call creates the directory.
+TMPDIR = "{{ exec(command='mkdir -p \"' ~ config_root ~ '/work/tmp/sys\"') }}{{ config_root }}/work/tmp/sys"
+
+[tools]
+node = "24.22.3"
+pnpm = "12.28.0"
+just = "1.59.0"
+# protoc generates the Java types of the model (PLAN-07); the aqua backend fetches the official release.
+protoc = "37.0"

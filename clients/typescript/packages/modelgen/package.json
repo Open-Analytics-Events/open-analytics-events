@@ -1,0 +1,21 @@
+{
+  "name": "@openanalyticsevents/modelgen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The generators of the OAE model: Buf, protobuf-es and the JSON Schema plugin (`just generate`).",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bufbuild/buf": "1.76.0",
+    "@bufbuild/protobuf": "2.17.0",
+    "@bufbuild/protoc-gen-es": "2.17.0",
+    "@openanalyticsevents/proto": "workspace:*"
+  },
+  "devDependencies": {
+    "@openanalyticsevents/spec": "workspace:*",
+    "@types/node": "24.10.15",
+    "vitest": "5.1.2"
+  }
+}

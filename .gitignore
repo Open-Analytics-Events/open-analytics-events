@@ -1,0 +1,30 @@
+# Temporary work: never committed
+work/
+
+# Dependencies and build output
+node_modules/
+target/
+dist/
+coverage/
+*.tsbuildinfo
+
+# mise and SDKMAN
+.mise/
+.pid
+
+# Local environment files
+.env
+.env.*
+
+# Editors and OS
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Personal Claude Code settings (the skills in .claude/ are committed)
+.claude/settings.local.json
+
+# Not versioned for the moment (owner, 2026-12-12): until they are in a better state
+/docs/
+/spec/

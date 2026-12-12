@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { slug, typeFor } from "@openanalyticsevents/server-core";
+import { lintRegistry } from "./lint.ts";
+import { lockRegistry } from "./lock.ts";
+import { loadPlan } from "./plan.ts";
+
+export interface CliIo {
+  readonly stdout: (line: string) => void;
+  readonly stderr: (line: string) => void;
+}
+
+const DEFAULT_IO: CliIo = {
+  stdout: (line) => console.log(line),
+  stderr: (line) => console.error(line),
+};
+
+export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): number {
+  const [group, cmd, ...rest] = argv;
+  if (group !== "registry") {
+    io.stderr("Usage: oae registry <lint|lock|slug> [args]");
+    return 2;
+  }
+
+  if (cmd === "lint") {
+    const dir = resolve(rest[0] ?? "./registry");
+    const result = lintRegistry(dir);
+    for (const w of result.warnings) {
+      io.stderr(`WARN  [rule ${w.rule}] ${w.path}: ${w.message}`);
+    }
+    for (const e of result.errors) {
+      io.stderr(`ERROR [rule ${e.rule}] ${e.path}: ${e.message}`);
+    }
+    if (!result.ok) {
+      io.stderr(
+        `lint failed: ${result.errors.length} error(s), ${result.warnings.length} warning(s)`,
+      );
+      return 1;
+    }
+    io.stdout(`lint ok (${result.warnings.length} warning(s))`);
+    return 0;
+  }
+
+  if (cmd === "lock") {
+    const dir = resolve(rest[0] ?? "./registry");
+    try {
+      const { added } = lockRegistry(dir);
+      if (added.length === 0) {
+        io.stdout("registry.lock up to date (0 added)");
+      } else {
+        for (const uri of added) io.stdout(`locked: ${uri}`);
+      }
+      return 0;
+    } catch (err) {
+      io.stderr(`lock failed: ${err instanceof Error ? err.message : String(err)}`);
+      return 1;
+    }
+  }
+
+  if (cmd === "slug") {
+    const name = rest[0];
+    if (!name) {
+      io.stderr(
+        'Usage: oae registry slug "<name>" [--prefix <type_prefix>] [--dir <registry_dir>]',
+      );
+      return 2;
+    }
+    let typePrefix = "io.openanalyticsevents";
+    for (let i = 1; i < rest.length; i++) {
+      if (rest[i] === "--prefix" && rest[i + 1]) {
+        typePrefix = rest[++i]!;
+      } else if (rest[i] === "--dir" && rest[i + 1]) {
+        const dir = resolve(rest[++i]!);
+        typePrefix = loadPlan(dir).type_prefix;
+      }
+    }
+    const slugResult = slug(name);
+    if (!slugResult.ok) {
+      io.stderr(`slug failed: ${slugResult.code}`);
+      return 1;
+    }
+    const s = slugResult.value;
+    const t = typeFor({ call: "track", typePrefix, planned: true, slug: s, major: 1 });
+    io.stdout(`slug: ${s}`);
+    io.stdout(`type: ${t}`);
+    return 0;
+  }
+
+  io.stderr(`Unknown command: oae registry ${cmd ?? ""}`);
+  return 2;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  process.exitCode = runCli(process.argv.slice(2));
+}

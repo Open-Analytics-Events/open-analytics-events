@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Generated test dependency: protobuf-es emits a TypeScript enum for Protovalidate (buf/validate/validate.proto).
+    "erasableSyntaxOnly": false
+  },
+  "include": ["src", "test"]
+}

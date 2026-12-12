@@ -1,0 +1,9 @@
+profile: oae/1
+type_prefix: com.example.oae
+registry_base_url: https://schemas.example.com/oae
+events:
+  - name: Old
+    call: track
+    owner: team-test
+    versions:
+      - { version: 1.0.0, status: deprecated, sunset: 2027-03-01 }

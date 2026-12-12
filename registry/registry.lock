@@ -1,0 +1,10 @@
+{
+  "https://schemas.openanalyticsevents.io/oae/core/alias/1.0.0.json": "d2ea8d59ce05ab4dfa4a3d8a4848579403434e19a1eb3073db60160a5d619f73",
+  "https://schemas.openanalyticsevents.io/oae/core/group/1.0.0.json": "65cb901786816e8c86f9a4b4dcac6b96b08e8fcb8f2b2aa76a10d76dc1318b4f",
+  "https://schemas.openanalyticsevents.io/oae/core/identify/1.0.0.json": "ab3aafc00fe492b9295c06b9bbfcadcd329be1e505ea3046f1feb0dcb605f2e2",
+  "https://schemas.openanalyticsevents.io/oae/core/page/1.0.0.json": "5bd63018bc4c33e8668453ab73c6345549c79a9056544d71fbdd5231a6da173d",
+  "https://schemas.openanalyticsevents.io/oae/core/screen/1.0.0.json": "987253333c4589196d68a7e4dd143a76af5b75d025ce3590d148efb726948488",
+  "https://schemas.openanalyticsevents.io/oae/core/track/1.0.0.json": "1e4584645998008e65e8d684307dd78de4ae7f9dacdf4e5d206615c9f022ca80",
+  "https://schemas.openanalyticsevents.io/oae/events/track/order_completed/1.0.0.json": "609465396696655f05230d8630ba18e2d75cfba7c042cec3433abd347f8c0b58",
+  "https://schemas.openanalyticsevents.io/oae/events/track/order_completed/2.0.0.json": "2416f4a1bcbe8a10a3a8274221a1436f35173869cbac120adbe2c58c6776ecb9"
+}

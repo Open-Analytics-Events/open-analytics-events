@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [],
+    // Generated code only: protobuf-es emits a TypeScript enum for Protovalidate's (buf/validate/validate.proto).
+    "erasableSyntaxOnly": false
+  },
+  "include": ["src"]
+}

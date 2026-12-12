@@ -1,0 +1,10 @@
+{
+  "extends": "../clients/typescript/tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": ["run.ts", "node", "browser"]
+}
