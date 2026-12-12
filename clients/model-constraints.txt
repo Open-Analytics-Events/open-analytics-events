@@ -1,5 +1,5 @@
 # Every constraint of spec/proto with its value, checked by rules-drift.test.ts and RulesDriftTest.java.
-# Edit by hand, after the libraries follow the change (PLAN-08).
+# Edit by hand, after the libraries follow the change.
 Alias.anonymousId string.min_len="1"
 Alias.messageId string.min_len="1"
 Alias.previousId required="true"

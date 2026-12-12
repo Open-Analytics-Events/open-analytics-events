@@ -115,7 +115,7 @@ export function generate(set: FileDescriptorSet): Map<string, Json> {
   return documents;
 }
 
-/** The default base URL of the published OAE schema registry (PLAN-11). */
+/** The default base URL of the published OAE schema registry. */
 export const REGISTRY_BASE_URL = "https://schemas.openanalyticsevents.io/oae";
 /** Fields hoisted to the CloudEvents envelope or used only for auth; forbidden in `data` (CE-data). */
 const FORBIDDEN_DATA_FIELDS = ["messageId", "type", "timestamp", "writeKey"] as const;

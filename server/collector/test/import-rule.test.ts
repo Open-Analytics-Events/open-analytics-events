@@ -59,7 +59,7 @@ function isForbiddenSpecifier(specifier: string): boolean {
   return false;
 }
 
-describe("PLAN-16 Step 3 — HTTP import boundary", () => {
+describe("HTTP import boundary", () => {
   it("forbids importing any HTTP library outside src/adapters/", () => {
     const violations: string[] = [];
     for (const file of walkTsFiles(SRC_DIR)) {

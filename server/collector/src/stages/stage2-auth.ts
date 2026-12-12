@@ -23,7 +23,7 @@ function constantTimeEquals(a: string, b: string): boolean {
 
 /**
  * Extracts the write key from HTTP Basic auth (username = writeKey, empty password)
- * or falls back to `body.writeKey` (spec P1, PLAN-12).
+ * or falls back to `body.writeKey`.
  */
 export function extractWriteKey(
   authorizationHeader: string | undefined,

@@ -34,7 +34,7 @@ const DEFAULT_SOURCE: SourceConfig = {
   dlqOnReject: false,
 };
 
-describe("PLAN-13 Step 1 — Retry, optional sinks, dead letters, binary mode", () => {
+describe("Retry, optional sinks, dead letters, binary mode", () => {
   it("C10: batch with valid and invalid items returns 200 with rejected indexes and merges top-level context", async () => {
     const published: unknown[] = [];
     const sink: Sink = {

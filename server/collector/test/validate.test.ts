@@ -25,7 +25,7 @@ function makeSource(unplannedMode: SourceConfig["unplannedMode"]): SourceConfig 
   };
 }
 
-describe("PLAN-12 Step 2 — Validate", () => {
+describe("Validate", () => {
   it("C6: planned event passes when valid, fails with right code for five invalid shapes, under each unplanned_mode", async () => {
     const registry = loadRegistry(REGISTRY_DIR);
 

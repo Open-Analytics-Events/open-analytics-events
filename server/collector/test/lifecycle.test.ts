@@ -88,7 +88,7 @@ async function startCollectorProcess(env: Record<string, string>): Promise<Runni
   return { proc, url, waitForEvent, waitForExit };
 }
 
-describe("PLAN-13 Step 3 — Lifecycle (SIGHUP reload C15, SIGTERM drain C16)", () => {
+describe("Lifecycle: SIGHUP reload (C15), SIGTERM drain (C16)", () => {
   const activeProcs: ChildProcess[] = [];
 
   afterEach(() => {

@@ -4,6 +4,10 @@ One line per completed plan step, newest first. Format: `- YYYY-MM-DD — PLAN-N
 
 ## Unreleased
 
+- 2026-12-12 — Agent rule: code comments and test names do not refer to plans; removed the existing references.
+
+- 2026-12-12 — `EventSink` states that a sink must tolerate a repeated event (a retry after 503). The Java receiver's missing privacy controls are a roadmap follow-up.
+
 - 2026-12-12 — Java receiver: generated message ids come from `uuid-creator` 6.1.1, as in the Java client, replacing the receiver's own UUIDv7 class. `just verify` green (`work/tmp/logs/uuid7-java-verify.log`).
 
 - 2026-12-12 — Collector: a message sent without a `messageId` now gets a UUIDv7 (`CE-id`) instead of a UUIDv4; adds `uuid` 14. `just verify` green (`work/tmp/logs/uuid7-verify.log`).

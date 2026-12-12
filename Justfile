@@ -50,7 +50,7 @@ ts:
 java:
     cd clients/java && ./mvnw -B clean verify
 
-# The Java tests once more on a 17 runtime, the oldest the libraries support (PLAN-04). Needs a
+# The Java tests once more on a 17 runtime, the oldest the libraries support. Needs a
 # 17 JDK from SDKMAN (`sdk install java <17.x>-amzn`, without making it the default) or JAVA17_HOME.
 java-17:
     cd clients/java && home="${JAVA17_HOME:-$(ls -d "$HOME"/.sdkman/candidates/java/17.* 2>/dev/null | tail -n 1)}" && { test -x "$home/bin/java" || { echo "java-17: no JDK 17 found" >&2; exit 1; }; } && ./mvnw -B clean test "-Djvm=$home/bin/java"

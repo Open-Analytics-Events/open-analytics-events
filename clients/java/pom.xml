@@ -20,12 +20,12 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.build.outputTimestamp>2026-12-10T00:00:00Z</project.build.outputTimestamp>
-    <!-- Libraries compile for Java 17 (PLAN-04); the build itself runs on the pinned JDK 25. -->
+    <!-- Libraries compile for Java 17; the build itself runs on the pinned JDK 25. -->
     <java.release>17</java.release>
     <junit.version>6.1.3</junit.version>
     <jackson.version>3.3.0</jackson.version>
     <uuid-creator.version>6.1.1</uuid-creator.version>
-    <!-- The runtime of the generated protobuf types; 4.37.0 is the latest release (PLAN-07, 2026-12-11). -->
+    <!-- The runtime of the generated protobuf types; 4.37.0 is the latest release. -->
     <protobuf-java.version>4.37.0</protobuf-java.version>
     <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
     <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>

@@ -9,5 +9,5 @@ TMPDIR = "{{ exec(command='mkdir -p \"' ~ config_root ~ '/work/tmp/sys\"') }}{{ 
 node = "24.22.3"
 pnpm = "12.28.0"
 just = "1.59.0"
-# protoc generates the Java types of the model (PLAN-07); the aqua backend fetches the official release.
+# protoc generates the Java types of the model; the aqua backend fetches the official release.
 protoc = "37.0"

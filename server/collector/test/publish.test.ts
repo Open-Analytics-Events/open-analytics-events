@@ -32,7 +32,7 @@ function buildCombinedTckRegistry(dir: string): string {
   return dir;
 }
 
-describe("PLAN-12 Step 3 — Publish", () => {
+describe("Publish", () => {
   it("passes the track receiver TCK cases via HTTP structured-mode sink", async () => {
     const tckRegDir = buildCombinedTckRegistry(join(TMP_BASE, "tck-registry"));
     const config = loadReceiverConfig();

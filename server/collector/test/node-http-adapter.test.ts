@@ -14,7 +14,7 @@ function parsePort(url: string): number {
   return Number(new URL(url).port);
 }
 
-describe("PLAN-16 Step 2 — node:http adapter", () => {
+describe("node:http adapter", () => {
   it("rejects Content-Length over the limit with 413 before reading the body", async () => {
     let handlerCalled = false;
     const adapter = createNodeHttpAdapter(

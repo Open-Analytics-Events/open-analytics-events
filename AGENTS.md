@@ -32,6 +32,10 @@ The roadmap lists the parts of the spec that are replaced, including its task li
 - When all steps are done, run `just verify` (from PLAN-01 on). Only when it passes, set the plan to `status: complete`.
 - **Stop after each plan.** Report and wait for the owner's check before starting the next one.
 
+## Code comments
+
+A comment explains the code to a reader who has only the code: what it does that is not obvious, and why. Do not refer to plans, plan steps or sessions (`PLAN-12`, "step 3", "review fix"); state the reason itself. Stable references are fine: spec rule ids (`CE-id`) and ADRs. Test names and descriptions follow the same rule.
+
 ## When something is open or looks wrong
 
 **Stop and ask** if it concerns any of these:

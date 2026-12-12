@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import org.junit.jupiter.api.Test;
 
-/** Placeholder until PLAN-04 adds the messages: it pins what every later test relies on. */
+/** Pins what every later test relies on. */
 class ModuleTest {
 
   @Test

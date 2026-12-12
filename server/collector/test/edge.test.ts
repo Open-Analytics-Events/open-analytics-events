@@ -31,7 +31,7 @@ function makeRegistry() {
   return loadRegistry(REGISTRY_DIR);
 }
 
-describe("PLAN-12 Step 1 — Edge", () => {
+describe("Edge: limits, authentication and origin", () => {
   it("C8: 32 KB + 1 byte returns 413; 32 KB is accepted; text/plain body is accepted", async () => {
     const app = createCollectorApp({
       registry: makeRegistry(),

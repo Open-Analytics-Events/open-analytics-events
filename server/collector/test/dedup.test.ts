@@ -31,7 +31,7 @@ const SOURCE_B: SourceConfig = {
   dlqOnReject: false,
 };
 
-describe("PLAN-13 Step 2 — Deduplicate (Stage 9 memory store, C7)", () => {
+describe("Deduplication in the memory store (C7)", () => {
   it("C7: duplicate (source, id) publishes once and answers 200 twice", async () => {
     const published: unknown[] = [];
     const sink: Sink = {

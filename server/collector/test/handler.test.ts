@@ -22,7 +22,7 @@ function basicAuth(writeKey: string): string {
   return `Basic ${Buffer.from(`${writeKey}:`, "utf8").toString("base64")}`;
 }
 
-describe("PLAN-16 Step 1 — Contract and handler", () => {
+describe("Contract and handler", () => {
   it("calls handle directly with no HTTP library imported", async () => {
     const { handle } = createCollectorHandler({
       registry: loadRegistry(REGISTRY_DIR),
