@@ -42,7 +42,7 @@ $ARGUMENTS is the plan identifier: a number (e.g. `1`), a filename (e.g. `PLAN-0
 
    g. Only after every **Verification** item has run and passes: tick the step's items and its line in `## Implementation checklist`, keep `status_updated` current, and run `just plans-index`.
 
-   h. **No git.** Do not commit, push or initialise a repository.
+   h. **Local git only.** Commit only when the owner asks; never push.
 
    i. Announce: "Step N complete — <definition of done>".
 

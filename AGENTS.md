@@ -48,7 +48,7 @@ While waiting, you may continue with steps that do not depend on the answer.
 
 ## Boundaries
 
-- **No git.** Do not run `git init`, commit or push until the owner decides otherwise. There is no undo: edit with care and delete nothing you did not create.
+- **Local git only.** Read history and diffs freely; commit only when the owner asks; never push. `docs/` and `spec/` are not versioned for now, so there is no undo there. Everywhere: edit with care and delete nothing you did not create.
 - Publish nothing (npm, Maven Central, web).
 - No real secrets or personal data in the repository; tests use made-up values.
 - Original text, schemas and tests only. Package names must not use the Segment mark.
