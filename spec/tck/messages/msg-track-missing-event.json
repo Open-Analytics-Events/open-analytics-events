@@ -1,0 +1,18 @@
+{
+  "id": "msg-track-missing-event",
+  "title": "track without event",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-call-required"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a"
+  },
+  "reason": {
+    "rule": "M-call-required",
+    "pointer": "/event"
+  }
+}

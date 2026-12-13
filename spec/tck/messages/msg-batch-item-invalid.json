@@ -1,0 +1,29 @@
+{
+  "id": "msg-batch-item-invalid",
+  "title": "the second item is invalid; the first is fine",
+  "schema": "batch",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "B-batch-types",
+    "M-track-event"
+  ],
+  "message": {
+    "batch": [
+      {
+        "type": "track",
+        "anonymousId": "a",
+        "event": "x"
+      },
+      {
+        "type": "track",
+        "anonymousId": "a",
+        "event": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    ]
+  },
+  "reason": {
+    "rule": "M-track-event",
+    "pointer": "/batch/1/event"
+  }
+}

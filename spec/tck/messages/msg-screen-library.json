@@ -1,0 +1,25 @@
+{
+  "id": "msg-screen-library",
+  "title": "screen with a name, from an OAE library",
+  "schema": "screen",
+  "valid": true,
+  "sender": "oae-library",
+  "rules": [
+    "M-message-id",
+    "M-spec-version"
+  ],
+  "message": {
+    "messageId": "0192a0de-0f3a-7cc0-8f2e-5d1e0c7a9b3f",
+    "timestamp": "2026-12-10T11:14:03.120Z",
+    "sentAt": "2026-12-10T11:14:04.002Z",
+    "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+    "context": {
+      "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+      "oae": {
+        "specVersion": "1.0"
+      }
+    },
+    "type": "screen",
+    "name": "Cart"
+  }
+}

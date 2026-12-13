@@ -1,0 +1,58 @@
+[
+  {
+    "rule": "M-trace-context",
+    "reason": "Only the pass-through of an application-supplied trace context has a case (client-trace-context-pass-through). Whether a trace context the library generates itself is valid W3C Trace Context cannot be judged from the request alone; the ingest schema accepts any string on purpose."
+  },
+  {
+    "rule": "M-session-id",
+    "reason": "'Not derived from a user identifier' cannot be tested: client-library-ids shows only that the session id differs from userId and anonymousId."
+  },
+  {
+    "rule": "M-context-ip",
+    "reason": "A case can check what a request contains, not what a browser library leaves out. The runner of PLAN-05 could add a strict context match for browser adapters."
+  },
+  {
+    "rule": "M-write-key",
+    "reason": "The receiver's side (never stored or logged) is outside the TCK, which drives clients. The library's side has client-auth-body."
+  },
+  {
+    "rule": "B-limits",
+    "reason": "The default request limit is not driven (client-request-bytes sets a low one), and the receiver's 413 is outside the TCK, which drives clients."
+  },
+  {
+    "rule": "B-content-types",
+    "reason": "CORS preflight, sendBeacon and the receiver's acceptance of text/plain are not driven by the TCK; only the content type the library declares (client-content-type-text-plain)."
+  },
+  {
+    "rule": "B-backoff",
+    "reason": "The cap of retryMaxDelayMs has no case: with the defaults (base 1 s, 5 retries) the computed delay never reaches 30 s. A case with retryMaxDelayMs set low would be artificial."
+  },
+  {
+    "rule": "B-retry-after",
+    "reason": "Only the delay-seconds form of Retry-After has a case; the HTTP-date form and a header that asks for less than the backoff have none."
+  },
+  {
+    "rule": "B-reports",
+    "reason": "Each code has a case except `failed` for 403 and 413 (client-no-retry-401 covers 401 for the class)."
+  },
+  {
+    "rule": "M-library-anonymous-id",
+    "reason": "A server-side library with no configured anonymousId is not driven: every adapter configures one."
+  },
+  {
+    "rule": "B-consent",
+    "reason": "Waiting for consent is optional and the TCK has no step that records it: the adapters grant it at the start. The browser client's own tests cover it."
+  },
+  {
+    "rule": "CE-trace-context",
+    "reason": "Trace correlation is P1 and added as an optional receiver TCK profile in PLAN-14 (C12)."
+  },
+  {
+    "rule": "CE-major-selection",
+    "reason": "Multi-major schema selection (active vs deprecated/sunset) is added with the registry in PLAN-11 and PLAN-12."
+  },
+  {
+    "rule": "CE-round-trip",
+    "reason": "The toIngest(fromIngest(m)) round-trip property (C2) is an internal library property not observable over HTTP; tested in PLAN-10."
+  }
+]

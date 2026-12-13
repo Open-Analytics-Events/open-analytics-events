@@ -1,0 +1,20 @@
+{
+  "id": "msg-alias-anonymous-only",
+  "title": "alias needs userId, anonymousId is not enough",
+  "schema": "alias",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-alias-user-id",
+    "M-call-required"
+  ],
+  "message": {
+    "type": "alias",
+    "anonymousId": "a",
+    "previousId": "a2"
+  },
+  "reason": {
+    "rule": "M-alias-user-id",
+    "pointer": "/userId"
+  }
+}

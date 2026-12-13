@@ -1,0 +1,20 @@
+{
+  "id": "msg-context-array",
+  "title": "context is an array",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-object-fields"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x",
+    "context": []
+  },
+  "reason": {
+    "rule": "M-object-fields",
+    "pointer": "/context"
+  }
+}

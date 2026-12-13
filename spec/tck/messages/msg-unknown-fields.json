@@ -1,0 +1,27 @@
+{
+  "id": "msg-unknown-fields",
+  "title": "Unknown top-level and context keys are accepted",
+  "schema": "track",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "M-context-open"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x",
+    "_metadata": {
+      "bundled": true
+    },
+    "library": "tck",
+    "context": {
+      "page": {
+        "path": "/"
+      },
+      "device": {
+        "model": "x"
+      }
+    }
+  }
+}

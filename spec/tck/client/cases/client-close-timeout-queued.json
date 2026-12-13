@@ -1,0 +1,85 @@
+{
+  "id": "client-close-timeout-queued",
+  "title": "close gives up: the message in flight and the queued one are both reported closed",
+  "rules": [
+    "B-close",
+    "B-one-request",
+    "B-reports"
+  ],
+  "start": "2026-12-10T11:14:00.000Z",
+  "ids": [
+    "0192a0de-0f3a-7cc0-8f2e-000000000000",
+    "0192a0de-0f3a-7cc0-8f2e-000000000001"
+  ],
+  "config": {},
+  "steps": [
+    {
+      "track": {
+        "event": "a"
+      }
+    },
+    {
+      "flush": true
+    },
+    {
+      "respond": {
+        "status": 503,
+        "headers": {
+          "Retry-After": "60"
+        }
+      }
+    },
+    {
+      "track": {
+        "event": "b"
+      }
+    },
+    {
+      "close": true
+    },
+    {
+      "advanceMs": 1
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "atMs": 0,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "a",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              },
+              "sentAt": "2026-12-10T11:14:00.000Z"
+            }
+          ]
+        }
+      }
+    ],
+    "reports": [
+      {
+        "atMs": 10000,
+        "code": "closed",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000"
+      },
+      {
+        "atMs": 10000,
+        "code": "closed",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001"
+      }
+    ]
+  }
+}

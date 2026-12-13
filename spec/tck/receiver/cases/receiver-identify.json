@@ -1,0 +1,70 @@
+{
+  "id": "receiver-identify",
+  "title": "Identify call maps to com.example.oae.identify.v1 without eventname",
+  "profile": "core",
+  "rules": [
+    "CE-specversion",
+    "CE-id",
+    "CE-source",
+    "CE-type",
+    "CE-time",
+    "CE-datacontenttype",
+    "CE-dataschema",
+    "CE-subject",
+    "CE-partitionkey",
+    "CE-eventname",
+    "CE-data"
+  ],
+  "request": {
+    "method": "POST",
+    "path": "/v1/identify",
+    "auth": "basic",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "identify",
+      "messageId": "msg-identify-01",
+      "timestamp": "2026-12-10T11:14:03.000Z",
+      "sentAt": "2026-12-10T11:14:04.000Z",
+      "userId": "u_123",
+      "traits": {
+        "plan": "pro"
+      }
+    }
+  },
+  "expect": {
+    "status": 200,
+    "body": {
+      "success": true
+    },
+    "events": [
+      {
+        "specversion": "1.0",
+        "id": "msg-identify-01",
+        "source": "urn:oae:web-main",
+        "type": "com.example.oae.identify.v1",
+        "time": "2026-12-10T11:14:03.500Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://schemas.example.com/oae/core/identify/1.0.0.json",
+        "partitionkey": "a6319edbbb86b02398de90a380895564",
+        "data": {
+          "userId": "u_123",
+          "traits": {
+            "plan": "pro"
+          },
+          "originalTimestamp": "2026-12-10T11:14:03.000Z",
+          "sentAt": "2026-12-10T11:14:04.000Z",
+          "receivedAt": "2026-12-10T11:14:04.500Z"
+        }
+      }
+    ],
+    "timeChecks": [
+      {
+        "eventIndex": 0,
+        "relation": "offset",
+        "offsetMs": 1000
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "msg-identify-both",
+  "title": "identify with both identifiers",
+  "schema": "identify",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "M-identity-least-one"
+  ],
+  "message": {
+    "type": "identify",
+    "userId": "u_123",
+    "anonymousId": "a1b2c3"
+  }
+}

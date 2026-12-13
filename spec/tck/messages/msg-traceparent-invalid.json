@@ -1,0 +1,18 @@
+{
+  "id": "msg-traceparent-invalid",
+  "title": "An invalid traceparent is still a valid message: a receiver ignores it and MUST NOT reject for it (M-trace-context binds libraries, not receivers)",
+  "schema": "track",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "M-context-open"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x",
+    "context": {
+      "traceparent": "not-a-traceparent"
+    }
+  }
+}

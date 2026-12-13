@@ -1,0 +1,19 @@
+{
+  "id": "msg-batch-not-array",
+  "title": "batch is an object, not an array",
+  "schema": "batch",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "B-batch-types"
+  ],
+  "message": {
+    "batch": {
+      "type": "track"
+    }
+  },
+  "reason": {
+    "rule": "B-batch-types",
+    "pointer": "/batch"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "msg-userid-number",
+  "title": "userId is a number",
+  "schema": "identify",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-identity-ids"
+  ],
+  "message": {
+    "type": "identify",
+    "userId": 123
+  },
+  "reason": {
+    "rule": "M-identity-ids",
+    "pointer": "/userId"
+  }
+}

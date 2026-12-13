@@ -1,0 +1,37 @@
+{
+  "id": "msg-track-normative",
+  "title": "The engineering spec's normative track example, from a foreign sender",
+  "schema": "track",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "M-call-type",
+    "M-identity-least-one",
+    "M-track-event",
+    "M-session-id"
+  ],
+  "message": {
+    "type": "track",
+    "messageId": "msg-1c0f9a4e",
+    "timestamp": "2026-12-10T11:14:03.120Z",
+    "sentAt": "2026-12-10T11:14:04.002Z",
+    "anonymousId": "a1b2c3",
+    "userId": "u_123",
+    "event": "Order Completed",
+    "properties": {
+      "order_id": "o_9",
+      "revenue": 42.5,
+      "currency": "EUR"
+    },
+    "context": {
+      "sessionId": "s_77f",
+      "page": {
+        "path": "/checkout"
+      },
+      "library": {
+        "name": "web-sdk",
+        "version": "1.0.0"
+      }
+    }
+  }
+}

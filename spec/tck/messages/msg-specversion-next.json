@@ -1,0 +1,24 @@
+{
+  "id": "msg-specversion-next",
+  "title": "specVersion names a format this receiver does not speak",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-spec-version"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x",
+    "context": {
+      "oae": {
+        "specVersion": "2.0"
+      }
+    }
+  },
+  "reason": {
+    "rule": "M-spec-version",
+    "pointer": "/context/oae/specVersion"
+  }
+}

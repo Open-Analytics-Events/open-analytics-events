@@ -5,10 +5,6 @@ An open format and transport for product analytics events, backed by a library e
 M1 and M2 are complete. The browser, Node, and Java clients pass TCK 1.2.0, and the TypeScript
 collector and registry meet the v1 definition of done.
 The [format](spec/README.md) defines the model, HTTP/JSON binding, schemas, and TCK.
-The [engineering spec](docs/OAE-spec.md) describes the format and server behaviour. The
-[roadmap](docs/plans/ROADMAP.md) lists the plans in order.
-
-Operations guides: [erasure](docs/erasure.md) · [registry deployment and signature verification](docs/registry-deployment.md).
 
 ## Send a first event
 
@@ -40,10 +36,10 @@ default), or set `JAVA17_HOME` to one you have.
 
 The model is written down once, as protobuf definitions in [spec/proto](spec/README.md): the ingest
 schemas and the TypeScript and Java types are generated from them with `mise x -- just generate`, and
-`just verify` fails when generated code is stale ([ADR-007](docs/adr/ADR-007-domain-model.md)).
+`just verify` fails when generated code is stale.
 
 The repository contains [spec/](spec/README.md), the [TypeScript workspace](clients/typescript/README.md),
-and the [Java Maven modules](clients/java/README.md). Decisions are in [docs/adr](docs/adr/README.md).
+and the [Java Maven modules](clients/java/README.md).
 The project is licensed under [Apache-2.0](LICENSE). For now one maintainer governs the format; there is
 no shared governance yet. Nothing is published yet.
 

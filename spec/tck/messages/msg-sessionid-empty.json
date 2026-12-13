@@ -1,0 +1,22 @@
+{
+  "id": "msg-sessionid-empty",
+  "title": "sessionId is empty",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-session-id"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x",
+    "context": {
+      "sessionId": ""
+    }
+  },
+  "reason": {
+    "rule": "M-session-id",
+    "pointer": "/context/sessionId"
+  }
+}

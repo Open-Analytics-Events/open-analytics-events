@@ -1,0 +1,71 @@
+{
+  "id": "receiver-page",
+  "title": "Page call maps to com.example.oae.page.v1 without eventname",
+  "profile": "core",
+  "rules": [
+    "CE-specversion",
+    "CE-id",
+    "CE-source",
+    "CE-type",
+    "CE-time",
+    "CE-datacontenttype",
+    "CE-dataschema",
+    "CE-subject",
+    "CE-partitionkey",
+    "CE-eventname",
+    "CE-data"
+  ],
+  "request": {
+    "method": "POST",
+    "path": "/v1/page",
+    "auth": "basic",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "page",
+      "messageId": "msg-page-01",
+      "timestamp": "2026-12-10T11:14:03.000Z",
+      "anonymousId": "a1b2c3",
+      "category": "Docs",
+      "name": "Quickstart",
+      "properties": {
+        "path": "/docs/quickstart"
+      }
+    }
+  },
+  "expect": {
+    "status": 200,
+    "body": {
+      "success": true
+    },
+    "events": [
+      {
+        "specversion": "1.0",
+        "id": "msg-page-01",
+        "source": "urn:oae:web-main",
+        "type": "com.example.oae.page.v1",
+        "time": "2026-12-10T11:14:04.500Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://schemas.example.com/oae/core/page/1.0.0.json",
+        "partitionkey": "f2e1e9c41c9d54cee3770373b9dfe028",
+        "data": {
+          "anonymousId": "a1b2c3",
+          "category": "Docs",
+          "name": "Quickstart",
+          "properties": {
+            "path": "/docs/quickstart"
+          },
+          "originalTimestamp": "2026-12-10T11:14:03.000Z",
+          "receivedAt": "2026-12-10T11:14:04.500Z"
+        }
+      }
+    ],
+    "timeChecks": [
+      {
+        "eventIndex": 0,
+        "relation": "equals_received_at"
+      }
+    ]
+  }
+}

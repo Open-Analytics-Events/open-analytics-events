@@ -1,0 +1,18 @@
+{
+  "id": "msg-userid-empty",
+  "title": "userId is empty",
+  "schema": "identify",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-identity-ids"
+  ],
+  "message": {
+    "type": "identify",
+    "userId": ""
+  },
+  "reason": {
+    "rule": "M-identity-ids",
+    "pointer": "/userId"
+  }
+}

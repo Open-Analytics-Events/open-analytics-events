@@ -1,0 +1,133 @@
+{
+  "id": "client-queue-full",
+  "title": "A full queue drops the oldest call and reports it",
+  "rules": [
+    "B-queue",
+    "B-reports"
+  ],
+  "start": "2026-12-10T11:14:00.000Z",
+  "ids": [
+    "0192a0de-0f3a-7cc0-8f2e-000000000000",
+    "0192a0de-0f3a-7cc0-8f2e-000000000001",
+    "0192a0de-0f3a-7cc0-8f2e-000000000002",
+    "0192a0de-0f3a-7cc0-8f2e-000000000003"
+  ],
+  "config": {
+    "maxQueueSize": 3
+  },
+  "steps": [
+    {
+      "track": {
+        "event": "Played Song"
+      }
+    },
+    {
+      "track": {
+        "event": "Played Song"
+      }
+    },
+    {
+      "track": {
+        "event": "Played Song"
+      }
+    },
+    {
+      "track": {
+        "event": "Played Song"
+      }
+    },
+    {
+      "advanceMs": 5000
+    },
+    {
+      "respond": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    },
+    {
+      "advanceMs": 1
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "atMs": 5000,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:05.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "Played Song",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            },
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000002",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:05.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "Played Song",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            },
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000003",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:05.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "Played Song",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "reports": [
+      {
+        "atMs": 0,
+        "code": "queue_full",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000"
+      },
+      {
+        "atMs": 5000,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001"
+      },
+      {
+        "atMs": 5000,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000002"
+      },
+      {
+        "atMs": 5000,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000003"
+      }
+    ]
+  }
+}

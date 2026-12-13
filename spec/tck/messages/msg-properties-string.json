@@ -1,0 +1,20 @@
+{
+  "id": "msg-properties-string",
+  "title": "properties is a string",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-object-fields"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x",
+    "properties": "o_9"
+  },
+  "reason": {
+    "rule": "M-object-fields",
+    "pointer": "/properties"
+  }
+}

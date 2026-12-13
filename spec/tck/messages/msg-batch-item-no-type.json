@@ -1,0 +1,23 @@
+{
+  "id": "msg-batch-item-no-type",
+  "title": "a batch item without type",
+  "schema": "batch",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "B-batch-types",
+    "M-call-required"
+  ],
+  "message": {
+    "batch": [
+      {
+        "anonymousId": "a",
+        "event": "x"
+      }
+    ]
+  },
+  "reason": {
+    "rule": "M-call-required",
+    "pointer": "/batch/0/type"
+  }
+}

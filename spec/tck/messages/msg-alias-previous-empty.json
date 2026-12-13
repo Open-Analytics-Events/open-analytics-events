@@ -1,0 +1,19 @@
+{
+  "id": "msg-alias-previous-empty",
+  "title": "previousId is empty",
+  "schema": "alias",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-alias-previous-id"
+  ],
+  "message": {
+    "type": "alias",
+    "userId": "u",
+    "previousId": ""
+  },
+  "reason": {
+    "rule": "M-alias-previous-id",
+    "pointer": "/previousId"
+  }
+}

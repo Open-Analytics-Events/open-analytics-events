@@ -1,0 +1,214 @@
+{
+  "id": "client-calls-in-order",
+  "title": "The six calls in one request, in the order the application made them",
+  "rules": [
+    "B-order",
+    "B-library-endpoint",
+    "M-library-user-id",
+    "M-alias-user-id",
+    "M-alias-previous-id",
+    "M-group-id"
+  ],
+  "start": "2026-12-10T11:14:00.000Z",
+  "ids": [
+    "0192a0de-0f3a-7cc0-8f2e-000000000000",
+    "0192a0de-0f3a-7cc0-8f2e-000000000001",
+    "0192a0de-0f3a-7cc0-8f2e-000000000002",
+    "0192a0de-0f3a-7cc0-8f2e-000000000003",
+    "0192a0de-0f3a-7cc0-8f2e-000000000004",
+    "0192a0de-0f3a-7cc0-8f2e-000000000005"
+  ],
+  "config": {},
+  "steps": [
+    {
+      "alias": {
+        "userId": "u_123",
+        "previousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60"
+      }
+    },
+    {
+      "identify": {
+        "userId": "u_123",
+        "traits": {
+          "plan": "pro"
+        }
+      }
+    },
+    {
+      "track": {
+        "event": "Played Song"
+      }
+    },
+    {
+      "page": {
+        "name": "Checkout"
+      }
+    },
+    {
+      "screen": {
+        "name": "Cart"
+      }
+    },
+    {
+      "group": {
+        "userId": "u_123",
+        "groupId": "org_42"
+      }
+    },
+    {
+      "flush": true
+    },
+    {
+      "respond": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    },
+    {
+      "advanceMs": 1
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "atMs": 0,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "alias",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "userId": "u_123",
+              "previousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            },
+            {
+              "type": "identify",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "userId": "u_123",
+              "traits": {
+                "plan": "pro"
+              },
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            },
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000002",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "Played Song",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            },
+            {
+              "type": "page",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000003",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "name": "Checkout",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            },
+            {
+              "type": "screen",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000004",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "name": "Cart",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            },
+            {
+              "type": "group",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000005",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "userId": "u_123",
+              "groupId": "org_42",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "browserUserIds": {
+      "0192a0de-0f3a-7cc0-8f2e-000000000002": "u_123",
+      "0192a0de-0f3a-7cc0-8f2e-000000000003": "u_123",
+      "0192a0de-0f3a-7cc0-8f2e-000000000004": "u_123"
+    },
+    "reports": [
+      {
+        "atMs": 0,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000"
+      },
+      {
+        "atMs": 0,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001"
+      },
+      {
+        "atMs": 0,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000002"
+      },
+      {
+        "atMs": 0,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000003"
+      },
+      {
+        "atMs": 0,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000004"
+      },
+      {
+        "atMs": 0,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000005"
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "receiver-group",
+  "title": "Group call maps to com.example.oae.group.v1 without eventname",
+  "profile": "core",
+  "rules": [
+    "CE-specversion",
+    "CE-id",
+    "CE-source",
+    "CE-type",
+    "CE-time",
+    "CE-datacontenttype",
+    "CE-dataschema",
+    "CE-subject",
+    "CE-partitionkey",
+    "CE-eventname",
+    "CE-data"
+  ],
+  "request": {
+    "method": "POST",
+    "path": "/v1/group",
+    "auth": "basic",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "group",
+      "messageId": "msg-group-01",
+      "timestamp": "2026-12-10T11:14:03.000Z",
+      "userId": "u_123",
+      "groupId": "org_42",
+      "traits": {
+        "name": "Acme"
+      }
+    }
+  },
+  "expect": {
+    "status": 200,
+    "body": {
+      "success": true
+    },
+    "events": [
+      {
+        "specversion": "1.0",
+        "id": "msg-group-01",
+        "source": "urn:oae:web-main",
+        "type": "com.example.oae.group.v1",
+        "time": "2026-12-10T11:14:04.500Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://schemas.example.com/oae/core/group/1.0.0.json",
+        "partitionkey": "a6319edbbb86b02398de90a380895564",
+        "data": {
+          "userId": "u_123",
+          "groupId": "org_42",
+          "traits": {
+            "name": "Acme"
+          },
+          "originalTimestamp": "2026-12-10T11:14:03.000Z",
+          "receivedAt": "2026-12-10T11:14:04.500Z"
+        }
+      }
+    ],
+    "timeChecks": [
+      {
+        "eventIndex": 0,
+        "relation": "equals_received_at"
+      }
+    ]
+  }
+}

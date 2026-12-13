@@ -4,6 +4,7 @@ One line per completed plan step, newest first. Format: `- YYYY-MM-DD — PLAN-N
 
 ## Unreleased
 
+- 2026-12-13 — PLAN-18 step 1: `spec/` is versioned; a checkout without `docs/` verifies (plan and spec-copy checks are skipped there, public links into `docs/` removed). Added `just secrets-check` and `secrets-push` for the release secrets.
 - 2026-12-12 — PLAN-15 review fixes: the loader applies the same `registry.lock` check as lint, to every locked file and published version, not only the versions it validates with; the reload test covers a schema that does not compile again; the quickstart works from a clean checkout and no longer uses the OTLP port; corrected the erasure and registry deployment pages.
 - 2026-12-12 — PLAN-15 step 3: added collector quickstart to `README.md`, wrote `docs/erasure.md` and `docs/registry-deployment.md` (linked from `README.md`), recorded deferred extras and choices in `docs/OPEN_QUESTIONS.md`, ticked the v1 definition of done in `docs/OAE-spec.md`/`docs/SPEC.md`, and verified `just verify` on a clean copy.
 - 2026-12-12 — PLAN-15 step 2: added `oae registry diff <a> <b>` (`patch`, `minor`, `major`, `none`) and enforced `registry.lock` verification at load and SIGHUP reload (published schemas must match `registry.lock`; drafts load without a lock entry; failed reload keeps previous registry serving).

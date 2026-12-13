@@ -1,0 +1,18 @@
+{
+  "id": "msg-track-no-identity",
+  "title": "neither userId nor anonymousId",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-identity-least-one"
+  ],
+  "message": {
+    "type": "track",
+    "event": "x"
+  },
+  "reason": {
+    "rule": "M-identity-least-one",
+    "pointer": "/userId"
+  }
+}

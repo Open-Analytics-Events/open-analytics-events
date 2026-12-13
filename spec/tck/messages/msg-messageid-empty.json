@@ -1,0 +1,20 @@
+{
+  "id": "msg-messageid-empty",
+  "title": "messageId is empty",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-message-id"
+  ],
+  "message": {
+    "type": "track",
+    "messageId": "",
+    "anonymousId": "a",
+    "event": "x"
+  },
+  "reason": {
+    "rule": "M-message-id",
+    "pointer": "/messageId"
+  }
+}

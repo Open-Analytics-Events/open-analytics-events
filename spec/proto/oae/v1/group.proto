@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package oae.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/struct.proto";
+import "oae/v1/annotations.proto";
+import "oae/v1/context.proto";
+
+option java_multiple_files = true;
+option java_package = "io.openanalyticsevents.oae.v1";
+
+// OAE group message (format 1.0)
+//
+// One group call as a client sends it: the body of /v1/group and an item of /v1/batch. Required beyond the common fields: groupId.
+message Group {
+  option (oae.v1.open) = true;
+  option (buf.validate.message).cel = {
+    id: "M-identity-least-one"
+    message: "userId or anonymousId"
+    expression: "has(this.user_id) || has(this.anonymous_id)"
+  };
+
+  optional string type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.const = "group",
+    (oae.v1.field_rules) = "M-call-type B-type-path"
+  ];
+  optional string message_id = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-message-id"
+  ];
+  optional string timestamp = 3 [
+    (oae.v1.field_rules) = "B-instants",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string sent_at = 4 [
+    (oae.v1.field_rules) = "B-instants",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string user_id = 5 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional string anonymous_id = 6 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional Context context = 7;
+  optional google.protobuf.Struct integrations = 8 [(oae.v1.field_rules) = "M-integrations M-object-fields"];
+  optional string write_key = 9 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-write-key"
+  ];
+  optional string group_id = 10 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-group-id"
+  ];
+  optional google.protobuf.Struct traits = 11 [(oae.v1.field_rules) = "M-object-fields"];
+}

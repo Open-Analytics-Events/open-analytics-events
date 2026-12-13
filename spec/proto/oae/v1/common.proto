@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package oae.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/struct.proto";
+import "oae/v1/annotations.proto";
+import "oae/v1/context.proto";
+
+option java_multiple_files = true;
+option java_package = "io.openanalyticsevents.oae.v1";
+
+// OAE common message definitions (format 1.0)
+//
+// The fields every message may carry and the fields that several calls share (spec/model.md). Not a
+// message of the wire: the generated schemas name each field as a definition that the calls refer to.
+message CommonFields {
+  // Identifies the message. OAE libraries always send one and keep it across retries.
+  optional string message_id = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-message-id"
+  ];
+  // When the application made the call.
+  optional string timestamp = 2 [
+    (oae.v1.field_rules) = "B-instants",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  // When the request carrying the message was sent.
+  optional string sent_at = 3 [
+    (oae.v1.field_rules) = "B-instants",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string user_id = 4 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional string anonymous_id = 5 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional Context context = 6;
+  // Routing hints of the application; passed through unchanged, never interpreted.
+  optional google.protobuf.Struct integrations = 7 [(oae.v1.field_rules) = "M-integrations M-object-fields"];
+  // Credential when the binding carries it in the body; never stored.
+  optional string write_key = 8 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-write-key"
+  ];
+  // Free to the application.
+  optional google.protobuf.Struct properties = 9 [(oae.v1.field_rules) = "M-object-fields"];
+  // Free to the application.
+  optional google.protobuf.Struct traits = 10 [(oae.v1.field_rules) = "M-object-fields"];
+  optional string name = 11;
+  optional string category = 12;
+}

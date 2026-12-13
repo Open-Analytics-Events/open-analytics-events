@@ -1,0 +1,23 @@
+{
+  "id": "msg-consent-string",
+  "title": "a consent value is a string",
+  "schema": "identify",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-consent"
+  ],
+  "message": {
+    "type": "identify",
+    "userId": "u",
+    "context": {
+      "consent": {
+        "marketing": "yes"
+      }
+    }
+  },
+  "reason": {
+    "rule": "M-consent",
+    "pointer": "/context/consent/marketing"
+  }
+}

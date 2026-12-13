@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "group.schema.json",
+  "title": "OAE group message (format 1.0)",
+  "description": "One group call as a client sends it: the body of /v1/group and an item of /v1/batch. Required beyond the common fields: groupId.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "x-oae-rule": "M-call-type B-type-path",
+      "const": "group"
+    },
+    "messageId": {
+      "$ref": "common.schema.json#/$defs/messageId"
+    },
+    "timestamp": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "sentAt": {
+      "$ref": "common.schema.json#/$defs/sentAt"
+    },
+    "userId": {
+      "$ref": "common.schema.json#/$defs/userId"
+    },
+    "anonymousId": {
+      "$ref": "common.schema.json#/$defs/anonymousId"
+    },
+    "context": {
+      "$ref": "common.schema.json#/$defs/context"
+    },
+    "integrations": {
+      "$ref": "common.schema.json#/$defs/integrations"
+    },
+    "writeKey": {
+      "$ref": "common.schema.json#/$defs/writeKey"
+    },
+    "groupId": {
+      "type": "string",
+      "x-oae-rule": "M-group-id",
+      "minLength": 1
+    },
+    "traits": {
+      "$ref": "common.schema.json#/$defs/traits"
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "type": true
+      },
+      "required": [
+        "type"
+      ],
+      "x-oae-rule": "M-call-required"
+    },
+    {
+      "properties": {
+        "groupId": true
+      },
+      "required": [
+        "groupId"
+      ],
+      "x-oae-rule": "M-call-required"
+    }
+  ],
+  "anyOf": [
+    {
+      "properties": {
+        "userId": true
+      },
+      "required": [
+        "userId"
+      ],
+      "x-oae-rule": "M-identity-least-one"
+    },
+    {
+      "properties": {
+        "anonymousId": true
+      },
+      "required": [
+        "anonymousId"
+      ],
+      "x-oae-rule": "M-identity-least-one"
+    }
+  ],
+  "additionalProperties": true
+}

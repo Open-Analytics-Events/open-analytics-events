@@ -1,0 +1,19 @@
+{
+  "id": "msg-group-missing-id",
+  "title": "group without groupId",
+  "schema": "group",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-group-id",
+    "M-call-required"
+  ],
+  "message": {
+    "type": "group",
+    "userId": "u"
+  },
+  "reason": {
+    "rule": "M-call-required",
+    "pointer": "/groupId"
+  }
+}

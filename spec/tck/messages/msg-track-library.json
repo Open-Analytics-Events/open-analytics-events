@@ -1,0 +1,37 @@
+{
+  "id": "msg-track-library",
+  "title": "What an OAE library sends for track(event, properties)",
+  "schema": "track",
+  "valid": true,
+  "sender": "oae-library",
+  "rules": [
+    "M-message-id",
+    "M-spec-version",
+    "M-track-event",
+    "M-integrations"
+  ],
+  "message": {
+    "messageId": "0192a0de-0f3a-7cc0-8f2e-5d1e0c7a9b3f",
+    "timestamp": "2026-12-10T11:14:03.120Z",
+    "sentAt": "2026-12-10T11:14:04.002Z",
+    "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+    "context": {
+      "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+      "oae": {
+        "specVersion": "1.0"
+      }
+    },
+    "type": "track",
+    "userId": "u_123",
+    "event": "Order Completed",
+    "properties": {
+      "order_id": "o_9",
+      "revenue": 42.5,
+      "currency": "EUR"
+    },
+    "integrations": {
+      "All": false,
+      "Mixpanel": true
+    }
+  }
+}

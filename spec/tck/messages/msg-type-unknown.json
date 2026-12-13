@@ -1,0 +1,19 @@
+{
+  "id": "msg-type-unknown",
+  "title": "type is not one of the six calls",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-call-type"
+  ],
+  "message": {
+    "type": "purchase",
+    "anonymousId": "a",
+    "event": "x"
+  },
+  "reason": {
+    "rule": "M-call-type",
+    "pointer": "/type"
+  }
+}

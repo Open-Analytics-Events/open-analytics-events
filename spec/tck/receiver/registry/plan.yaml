@@ -1,0 +1,10 @@
+profile: oae/1
+type_prefix: com.example.oae
+registry_base_url: https://schemas.example.com/oae
+unplanned_mode: quarantine
+events:
+  - name: Order Completed
+    call: track
+    owner: team-checkout
+    versions:
+      - { version: 1.0.0, status: active }

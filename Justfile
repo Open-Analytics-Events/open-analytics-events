@@ -31,6 +31,14 @@ plans-open:
 test-scripts:
     node --test "scripts/*.test.mjs"
 
+# Which release secrets Infisical holds, by name; prints no values.
+secrets-check:
+    @node scripts/release-secrets.mjs check
+
+# Copy the release secrets from Infisical to the GitHub `release` environment.
+secrets-push:
+    @node scripts/release-secrets.mjs push
+
 # Every relative link in the Markdown files resolves.
 links-check:
     node scripts/links-check.mjs

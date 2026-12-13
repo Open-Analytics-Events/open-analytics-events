@@ -1,0 +1,17 @@
+{
+  "id": "msg-batch-empty",
+  "title": "a batch with no item",
+  "schema": "batch",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "B-batch-types"
+  ],
+  "message": {
+    "batch": []
+  },
+  "reason": {
+    "rule": "B-batch-types",
+    "pointer": "/batch"
+  }
+}

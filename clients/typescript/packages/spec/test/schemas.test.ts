@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -14,6 +14,9 @@ import {
   object,
   validate,
 } from "./format";
+
+// The engineering spec is kept out of the public repository; what compares with it needs a copy.
+const hasEngineeringSpec = existsSync(join(REPO, "docs/OAE-spec.md"));
 
 const CALLS = ["identify", "track", "page", "screen", "group", "alias"];
 const FILES = [
@@ -119,20 +122,23 @@ describe("TCK message cases", () => {
     }
   });
 
-  it("the normative example of the engineering spec is a case, verbatim", () => {
-    const spec = readFileSync(join(REPO, "docs/OAE-spec.md"), "utf8");
-    const block = spec.match(/### Normative example \(track\)\n\n```json\n([\s\S]*?)```/)?.[1];
-    expect(block, "the spec keeps its normative example").toBeTypeOf("string");
-    const normative = JSON.parse(block!.trim()) as Json;
-    expect(cases.find((c) => c.id === "msg-track-normative")!.message).toEqual(normative);
-    expect(validate("track.schema.json", normative)).toEqual([]);
-  });
+  it.skipIf(!hasEngineeringSpec)(
+    "the normative example of the engineering spec is a case, verbatim",
+    () => {
+      const spec = readFileSync(join(REPO, "docs/OAE-spec.md"), "utf8");
+      const block = spec.match(/### Normative example \(track\)\n\n```json\n([\s\S]*?)```/)?.[1];
+      expect(block, "the spec keeps its normative example").toBeTypeOf("string");
+      const normative = JSON.parse(block!.trim()) as Json;
+      expect(cases.find((c) => c.id === "msg-track-normative")!.message).toEqual(normative);
+      expect(validate("track.schema.json", normative)).toEqual([]);
+    },
+  );
 });
 
 describe("documents", () => {
   const read = (path: string) => readFileSync(join(REPO, path), "utf8");
 
-  it("docs/SPEC.md is a verbatim copy of the engineering spec", () => {
+  it.skipIf(!hasEngineeringSpec)("docs/SPEC.md is a verbatim copy of the engineering spec", () => {
     expect(read("docs/SPEC.md")).toBe(read("docs/OAE-spec.md"));
   });
 

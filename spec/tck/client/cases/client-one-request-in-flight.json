@@ -1,0 +1,218 @@
+{
+  "id": "client-one-request-in-flight",
+  "title": "Calls that arrive while a request is retrying wait for it, then follow the batching rule",
+  "rules": [
+    "B-one-request",
+    "B-batching",
+    "B-retry-after"
+  ],
+  "start": "2026-12-10T11:14:00.000Z",
+  "ids": [
+    "0192a0de-0f3a-7cc0-8f2e-000000000000",
+    "0192a0de-0f3a-7cc0-8f2e-000000000001",
+    "0192a0de-0f3a-7cc0-8f2e-000000000002"
+  ],
+  "config": {},
+  "steps": [
+    {
+      "track": {
+        "event": "a"
+      }
+    },
+    {
+      "flush": true
+    },
+    {
+      "respond": {
+        "status": 503,
+        "headers": {
+          "Retry-After": "1"
+        }
+      }
+    },
+    {
+      "track": {
+        "event": "b"
+      }
+    },
+    {
+      "advanceMs": 1000
+    },
+    {
+      "respond": {
+        "status": 503,
+        "headers": {
+          "Retry-After": "1"
+        }
+      }
+    },
+    {
+      "track": {
+        "event": "c"
+      }
+    },
+    {
+      "advanceMs": 1000
+    },
+    {
+      "respond": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    },
+    {
+      "advanceMs": 2999
+    },
+    {
+      "advanceMs": 1
+    },
+    {
+      "respond": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    },
+    {
+      "advanceMs": 1
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "atMs": 0,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "a",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "atMs": 1000,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "a",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "atMs": 2000,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "a",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "atMs": 5000,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:05.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "b",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            },
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000002",
+              "timestamp": "2026-12-10T11:14:01.000Z",
+              "sentAt": "2026-12-10T11:14:05.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "c",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "reports": [
+      {
+        "atMs": 2000,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000"
+      },
+      {
+        "atMs": 5000,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001"
+      },
+      {
+        "atMs": 5000,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000002"
+      }
+    ]
+  }
+}

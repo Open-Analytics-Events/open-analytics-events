@@ -1,0 +1,102 @@
+{
+  "id": "client-rejected-items",
+  "title": "200 with rejected[]: that item is dropped, the others are delivered, nothing is retried",
+  "rules": [
+    "B-no-retry",
+    "B-rejected",
+    "B-reports"
+  ],
+  "start": "2026-12-10T11:14:00.000Z",
+  "ids": [
+    "0192a0de-0f3a-7cc0-8f2e-000000000000",
+    "0192a0de-0f3a-7cc0-8f2e-000000000001"
+  ],
+  "config": {},
+  "steps": [
+    {
+      "track": {
+        "event": "good"
+      }
+    },
+    {
+      "track": {
+        "event": "bad"
+      }
+    },
+    {
+      "flush": true
+    },
+    {
+      "respond": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "rejected": [
+            {
+              "index": 1,
+              "code": "schema_violation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "advanceMs": 30000
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "atMs": 0,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "good",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            },
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "bad",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "reports": [
+      {
+        "atMs": 0,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000"
+      },
+      {
+        "atMs": 0,
+        "code": "rejected",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001"
+      }
+    ]
+  }
+}

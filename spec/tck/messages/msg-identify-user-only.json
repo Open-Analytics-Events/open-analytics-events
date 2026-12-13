@@ -1,0 +1,14 @@
+{
+  "id": "msg-identify-user-only",
+  "title": "identify with userId only",
+  "schema": "identify",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "M-identity-least-one"
+  ],
+  "message": {
+    "type": "identify",
+    "userId": "u_123"
+  }
+}

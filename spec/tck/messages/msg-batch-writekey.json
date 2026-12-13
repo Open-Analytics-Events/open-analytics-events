@@ -1,0 +1,20 @@
+{
+  "id": "msg-batch-writekey",
+  "title": "A batch with the credential next to batch",
+  "schema": "batch",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "B-auth"
+  ],
+  "message": {
+    "batch": [
+      {
+        "type": "track",
+        "anonymousId": "a",
+        "event": "x"
+      }
+    ],
+    "writeKey": "tck_write_key"
+  }
+}

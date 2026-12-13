@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "batch.schema.json",
+  "title": "OAE batch (format 1.0)",
+  "description": "The body of POST /v1/batch. Not a model concept: it holds messages, and its items are any of the six calls.",
+  "type": "object",
+  "properties": {
+    "batch": {
+      "type": "array",
+      "x-oae-rule": "B-batch-types",
+      "minItems": 1,
+      "description": "One to many messages, each with its own type.",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "identify.schema.json"
+          },
+          {
+            "$ref": "track.schema.json"
+          },
+          {
+            "$ref": "page.schema.json"
+          },
+          {
+            "$ref": "screen.schema.json"
+          },
+          {
+            "$ref": "group.schema.json"
+          },
+          {
+            "$ref": "alias.schema.json"
+          }
+        ]
+      }
+    },
+    "sentAt": {
+      "type": "string",
+      "x-oae-rule": "B-instants",
+      "format": "date-time"
+    },
+    "context": {
+      "$ref": "context.schema.json"
+    },
+    "writeKey": {
+      "type": "string",
+      "x-oae-rule": "M-write-key",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "batch"
+  ],
+  "additionalProperties": true
+}

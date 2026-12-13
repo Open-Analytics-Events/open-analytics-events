@@ -1,0 +1,16 @@
+{
+  "id": "msg-track-minimal",
+  "title": "Smallest valid track: no messageId, timestamps or context",
+  "schema": "track",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "M-identity-least-one",
+    "M-track-event"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a1b2c3",
+    "event": "Signed Up"
+  }
+}

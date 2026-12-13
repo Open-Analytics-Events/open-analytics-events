@@ -1,0 +1,467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "case.schema.json",
+  "title": "OAE TCK client case (TCK 1.2.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "rules",
+    "start",
+    "ids",
+    "config",
+    "steps",
+    "expect"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^client-[a-z0-9-]+$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[MB]-[a-z0-9-]+$"
+      }
+    },
+    "start": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The virtual clock's first value; every atMs is relative to it."
+    },
+    "ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+      },
+      "description": "messageIds in the order the library asks for them: the i-th call gets ids[i]."
+    },
+    "random": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "number"
+      },
+      "description": "Values of the jitter source in order; the last one repeats. Default [0.5]."
+    },
+    "config": {
+      "$ref": "#/$defs/config"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/call"
+          },
+          {
+            "$ref": "#/$defs/respond"
+          },
+          {
+            "$ref": "#/$defs/advance"
+          },
+          {
+            "$ref": "#/$defs/flush"
+          },
+          {
+            "$ref": "#/$defs/close"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "$ref": "#/$defs/expect"
+    }
+  },
+  "$defs": {
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "writeKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "auth": {
+          "enum": [
+            "basic",
+            "body"
+          ],
+          "default": "basic"
+        },
+        "contentType": {
+          "enum": [
+            "application/json",
+            "text/plain"
+          ],
+          "default": "application/json"
+        },
+        "anonymousId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maxBatchSize": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "flushIntervalMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxQueueSize": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxRequestBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxMessageBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxRetries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retryBaseDelayMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retryMaxDelayMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "closeTimeoutMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "fields": {
+      "type": "object",
+      "description": "The call's fields as the model defines them, without type and messageId.",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "anonymousId": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "traits": {
+          "type": "object"
+        },
+        "event": {
+          "type": "string"
+        },
+        "properties": {
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "groupId": {
+          "type": "string"
+        },
+        "previousId": {
+          "type": "string"
+        },
+        "context": {
+          "type": "object"
+        },
+        "integrations": {
+          "type": "object"
+        }
+      }
+    },
+    "call": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "identify"
+          ],
+          "properties": {
+            "identify": {
+              "$ref": "#/$defs/fields"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "track"
+          ],
+          "properties": {
+            "track": {
+              "$ref": "#/$defs/fields"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "page"
+          ],
+          "properties": {
+            "page": {
+              "$ref": "#/$defs/fields"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "screen"
+          ],
+          "properties": {
+            "screen": {
+              "$ref": "#/$defs/fields"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "group"
+          ],
+          "properties": {
+            "group": {
+              "$ref": "#/$defs/fields"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "alias"
+          ],
+          "properties": {
+            "alias": {
+              "$ref": "#/$defs/fields"
+            }
+          }
+        }
+      ]
+    },
+    "respond": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "respond"
+      ],
+      "properties": {
+        "respond": {
+          "$ref": "#/$defs/response"
+        }
+      }
+    },
+    "advance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "advanceMs"
+      ],
+      "properties": {
+        "advanceMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "flush": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "flush"
+      ],
+      "properties": {
+        "flush": {
+          "const": true
+        }
+      }
+    },
+    "close": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "close"
+      ],
+      "properties": {
+        "close": {
+          "const": true
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "atMs",
+        "method",
+        "path",
+        "auth",
+        "contentType",
+        "body"
+      ],
+      "properties": {
+        "atMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "method": {
+          "const": "POST"
+        },
+        "path": {
+          "const": "/v1/batch"
+        },
+        "auth": {
+          "enum": [
+            "basic",
+            "body"
+          ]
+        },
+        "contentType": {
+          "enum": [
+            "application/json",
+            "text/plain"
+          ]
+        },
+        "body": {
+          "$ref": "../../schemas/ingest/batch.schema.json"
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "atMs",
+        "code",
+        "messageId"
+      ],
+      "properties": {
+        "atMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "code": {
+          "enum": [
+            "delivered",
+            "rejected",
+            "failed",
+            "retries_exhausted",
+            "queue_full",
+            "too_large",
+            "invalid",
+            "closed"
+          ]
+        },
+        "messageId": {
+          "type": "string"
+        }
+      }
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requests",
+        "reports"
+      ],
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/request"
+          }
+        },
+        "browserUserIds": {
+          "type": "object",
+          "description": "User IDs remembered by the browser after identify, keyed by messageId.",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/report"
+          }
+        }
+      }
+    },
+    "response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ],
+          "properties": {
+            "error": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "contentType": {
+              "type": "string"
+            },
+            "body": {}
+          }
+        }
+      ]
+    }
+  }
+}

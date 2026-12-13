@@ -1,0 +1,15 @@
+{
+  "id": "msg-event-200-chars",
+  "title": "event at the 200-character limit",
+  "schema": "track",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "M-track-event"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+}

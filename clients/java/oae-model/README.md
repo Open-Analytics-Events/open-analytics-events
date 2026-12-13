@@ -1,6 +1,6 @@
 # OAE model (Java)
 
-The [model](../../../spec/model.md) as a domain layer, in the package `io.openanalyticsevents.model`. It has no delivery, no HTTP, no JSON library and no protobuf runtime: the client and, later, the collector share it. The types are hand-written after the generated protobuf types of `oae-proto`, which are the model's single source ([ADR-007](../../../docs/adr/ADR-007-domain-model.md)); `CounterpartTest` fails when a field of the generated model has no counterpart here.
+The [model](../../../spec/model.md) as a domain layer, in the package `io.openanalyticsevents.model`. It has no delivery, no HTTP, no JSON library and no protobuf runtime: the client and, later, the collector share it. The types are hand-written after the generated protobuf types of `oae-proto`, which are the model's single source (ADR-007); `CounterpartTest` fails when a field of the generated model has no counterpart here.
 
 ```java
 import io.openanalyticsevents.model.Track;

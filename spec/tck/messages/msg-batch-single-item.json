@@ -1,0 +1,19 @@
+{
+  "id": "msg-batch-single-item",
+  "title": "A batch of one",
+  "schema": "batch",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "B-library-endpoint"
+  ],
+  "message": {
+    "batch": [
+      {
+        "type": "track",
+        "anonymousId": "a",
+        "event": "x"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.com/oae/events/track/order_completed/1.0.0.json",
+  "title": "Order Completed",
+  "type": "object",
+  "required": ["properties"],
+  "properties": {
+    "properties": {
+      "type": "object",
+      "required": ["order_id", "revenue", "currency"],
+      "properties": {
+        "order_id": { "type": "string", "minLength": 1, "x-oae-pii": "none" },
+        "revenue": { "type": "number", "x-oae-pii": "none" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3, "x-oae-pii": "none" }
+      }
+    }
+  }
+}

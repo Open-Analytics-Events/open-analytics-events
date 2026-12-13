@@ -1,0 +1,20 @@
+{
+  "id": "msg-timestamp-invalid",
+  "title": "timestamp is not RFC 3339",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "B-instants"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x",
+    "timestamp": "2026-12-10 11:14"
+  },
+  "reason": {
+    "rule": "B-instants",
+    "pointer": "/timestamp"
+  }
+}

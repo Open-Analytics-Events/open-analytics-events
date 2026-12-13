@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package oae.v1;
+
+option java_multiple_files = true;
+option java_package = "io.openanalyticsevents.oae.v1";
+
+// OAE standard traits (format 1.0)
+//
+// The standard keys of `traits` in an identify or a group call, typed for libraries (spec/traits.md). These
+// messages are not on the wire: `traits` stays an open object, the receiver accepts any value for any key,
+// and a library does not check them. A key of `traits` that is no field here is the application's own.
+
+// A postal address: the `address` trait.
+message Address {
+  optional string city = 1;
+  optional string country = 2;
+  optional string postal_code = 3;
+  optional string state = 4;
+  optional string street = 5;
+}
+
+// A company or another organization: the `company` trait, and what the group traits describe.
+message Organization {
+  optional string name = 1;
+  optional string id = 2;
+  optional string industry = 3;
+  optional int32 employee_count = 4;
+  optional string plan = 5;
+  // `id` is typed as a string; a number is accepted on the wire.
+}
+
+// The standard user traits of an identify call. Each has a privacy class in spec/traits.md.
+message UserTraits {
+  optional Address address = 1;
+  optional int32 age = 2;
+  optional string avatar = 3;
+  optional string birthday = 4;
+  optional Organization company = 5;
+  optional string created_at = 6;
+  optional string description = 7;
+  optional string email = 8;
+  optional string first_name = 9;
+  optional string gender = 10;
+  optional string id = 11;
+  optional string last_name = 12;
+  optional string name = 13;
+  optional string phone = 14;
+  optional string title = 15;
+  optional string username = 16;
+  optional string website = 17;
+}
+
+// The standard group traits of a group call.
+message GroupTraits {
+  optional Address address = 1;
+  optional string avatar = 2;
+  optional string created_at = 3;
+  optional string description = 4;
+  optional string email = 5;
+  optional int32 employees = 6;
+  optional string id = 7;
+  optional string industry = 8;
+  optional string name = 9;
+  optional string phone = 10;
+  optional string plan = 11;
+  optional string website = 12;
+}

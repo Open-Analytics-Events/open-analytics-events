@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "message-case.schema.json",
+  "title": "OAE TCK message case (TCK 1.2.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "schema",
+    "valid",
+    "rules",
+    "message"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^msg-[a-z0-9-]+$",
+      "description": "Stable id; equal to the file name without .json."
+    },
+    "title": {
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "identify",
+        "track",
+        "page",
+        "screen",
+        "group",
+        "alias",
+        "batch"
+      ],
+      "description": "The ingest schema the message is validated with."
+    },
+    "valid": {
+      "type": "boolean",
+      "description": "true: the schema must accept the message; false: reject it for reason."
+    },
+    "sender": {
+      "enum": [
+        "any",
+        "oae-library"
+      ],
+      "description": "oae-library: what an OAE library sends, so messageId and context.oae.specVersion are required too."
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[MB]-[a-z0-9-]+$"
+      }
+    },
+    "message": {},
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "pointer"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string",
+          "pattern": "^[MB]-[a-z0-9-]+$"
+        },
+        "pointer": {
+          "type": "string"
+        }
+      },
+      "description": "Of an invalid case: the rule and the JSON pointer of the field that must fail."
+    }
+  }
+}

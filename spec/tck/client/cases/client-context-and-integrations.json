@@ -1,0 +1,95 @@
+{
+  "id": "client-context-and-integrations",
+  "title": "Application context keys and integrations pass through unchanged, next to the library's own keys",
+  "rules": [
+    "M-integrations",
+    "M-consent",
+    "M-context-open"
+  ],
+  "start": "2026-12-10T11:14:00.000Z",
+  "ids": [
+    "0192a0de-0f3a-7cc0-8f2e-000000000000"
+  ],
+  "config": {},
+  "steps": [
+    {
+      "track": {
+        "event": "Played Song",
+        "integrations": {
+          "All": false,
+          "Mixpanel": true
+        },
+        "context": {
+          "page": {
+            "path": "/checkout"
+          },
+          "consent": {
+            "marketing": true
+          },
+          "userAgent": "tck-agent"
+        }
+      }
+    },
+    {
+      "flush": true
+    },
+    {
+      "respond": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    },
+    {
+      "advanceMs": 1
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "atMs": 0,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "Played Song",
+              "integrations": {
+                "All": false,
+                "Mixpanel": true
+              },
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                },
+                "page": {
+                  "path": "/checkout"
+                },
+                "consent": {
+                  "marketing": true
+                },
+                "userAgent": "tck-agent"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "reports": [
+      {
+        "atMs": 0,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000"
+      }
+    ]
+  }
+}

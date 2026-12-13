@@ -1,0 +1,108 @@
+{
+  "id": "client-flush-interval",
+  "title": "Five seconds after the first call, not after the last: two calls, one request",
+  "rules": [
+    "B-batching",
+    "B-library-endpoint",
+    "M-spec-version"
+  ],
+  "start": "2026-12-10T11:14:00.000Z",
+  "ids": [
+    "0192a0de-0f3a-7cc0-8f2e-000000000000",
+    "0192a0de-0f3a-7cc0-8f2e-000000000001"
+  ],
+  "config": {},
+  "steps": [
+    {
+      "track": {
+        "event": "Started"
+      }
+    },
+    {
+      "advanceMs": 3000
+    },
+    {
+      "identify": {
+        "userId": "u_123",
+        "traits": {
+          "plan": "pro"
+        }
+      }
+    },
+    {
+      "advanceMs": 1999
+    },
+    {
+      "advanceMs": 1
+    },
+    {
+      "respond": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    },
+    {
+      "advanceMs": 1
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "atMs": 5000,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:05.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "Started",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            },
+            {
+              "type": "identify",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001",
+              "timestamp": "2026-12-10T11:14:03.000Z",
+              "sentAt": "2026-12-10T11:14:05.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "userId": "u_123",
+              "traits": {
+                "plan": "pro"
+              },
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "reports": [
+      {
+        "atMs": 5000,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000"
+      },
+      {
+        "atMs": 5000,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001"
+      }
+    ]
+  }
+}

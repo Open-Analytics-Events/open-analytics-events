@@ -1,0 +1,279 @@
+syntax = "proto3";
+
+package oae.data.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/struct.proto";
+import "oae/v1/annotations.proto";
+
+option java_multiple_files = true;
+option java_package = "io.openanalyticsevents.oae.data.v1";
+
+// Context carried inside a mapped CloudEvents `data` object (format 1.0)
+//
+// Same as ingest Context, except traceparent and tracestate are hoisted to the envelope
+// (CE-trace-context) and must not appear in data.context.
+message DataContext {
+  option (oae.v1.open) = true;
+  option (oae.v1.message_rules) = "M-object-fields";
+
+  // Opaque id grouping the calls of one visit; never derived from a user identifier.
+  optional string session_id = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-session-id"
+  ];
+  // Consent category name to true or false.
+  map<string, bool> consent = 2 [(oae.v1.field_rules) = "M-consent"];
+  // Caller's IP address, present only when the source enables IP retention.
+  optional string ip = 3 [(oae.v1.field_rules) = "M-context-ip"];
+  // Keys OAE reserves. Today only specVersion.
+  optional OaeContext oae = 4 [(oae.v1.field_rules) = "M-oae-context"];
+
+  message OaeContext {
+    // Format revision this message follows.
+    optional string spec_version = 1 [
+      (buf.validate.field).string.const = "1.0",
+      (oae.v1.field_rules) = "M-spec-version"
+    ];
+  }
+}
+
+// OAE identify event data (core 1.0.0)
+//
+// CloudEvents `data` payload for an identify call (CE-data).
+message IdentifyData {
+  option (oae.v1.open) = true;
+  option (buf.validate.message).cel = {
+    id: "M-identity-least-one"
+    message: "userId or anonymousId"
+    expression: "has(this.user_id) || has(this.anonymous_id)"
+  };
+
+  optional string user_id = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional string anonymous_id = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional DataContext context = 3;
+  optional google.protobuf.Struct integrations = 4 [(oae.v1.field_rules) = "M-integrations M-object-fields"];
+  optional google.protobuf.Struct traits = 5 [(oae.v1.field_rules) = "M-object-fields"];
+  optional string original_timestamp = 6 [
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string sent_at = 7 [
+    (oae.v1.field_rules) = "B-instants",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string received_at = 8 [
+    (buf.validate.field).required = true,
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+}
+
+// OAE track event data (core 1.0.0)
+//
+// CloudEvents `data` payload for a track call (CE-data).
+message TrackData {
+  option (oae.v1.open) = true;
+  option (buf.validate.message).cel = {
+    id: "M-identity-least-one"
+    message: "userId or anonymousId"
+    expression: "has(this.user_id) || has(this.anonymous_id)"
+  };
+
+  optional string user_id = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional string anonymous_id = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional DataContext context = 3;
+  optional google.protobuf.Struct integrations = 4 [(oae.v1.field_rules) = "M-integrations M-object-fields"];
+  // Name of what the user did. Not empty, at most 200 characters.
+  optional string event = 5 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.max_len = 200,
+    (oae.v1.field_rules) = "M-track-event"
+  ];
+  optional google.protobuf.Struct properties = 6 [(oae.v1.field_rules) = "M-object-fields"];
+  optional string original_timestamp = 7 [
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string sent_at = 8 [
+    (oae.v1.field_rules) = "B-instants",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string received_at = 9 [
+    (buf.validate.field).required = true,
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+}
+
+// OAE page event data (core 1.0.0)
+//
+// CloudEvents `data` payload for a page call (CE-data).
+message PageData {
+  option (oae.v1.open) = true;
+  option (buf.validate.message).cel = {
+    id: "M-identity-least-one"
+    message: "userId or anonymousId"
+    expression: "has(this.user_id) || has(this.anonymous_id)"
+  };
+
+  optional string user_id = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional string anonymous_id = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional DataContext context = 3;
+  optional google.protobuf.Struct integrations = 4 [(oae.v1.field_rules) = "M-integrations M-object-fields"];
+  optional string name = 5;
+  optional string category = 6;
+  optional google.protobuf.Struct properties = 7 [(oae.v1.field_rules) = "M-object-fields"];
+  optional string original_timestamp = 8 [
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string sent_at = 9 [
+    (oae.v1.field_rules) = "B-instants",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string received_at = 10 [
+    (buf.validate.field).required = true,
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+}
+
+// OAE screen event data (core 1.0.0)
+//
+// CloudEvents `data` payload for a screen call (CE-data).
+message ScreenData {
+  option (oae.v1.open) = true;
+  option (buf.validate.message).cel = {
+    id: "M-identity-least-one"
+    message: "userId or anonymousId"
+    expression: "has(this.user_id) || has(this.anonymous_id)"
+  };
+
+  optional string user_id = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional string anonymous_id = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional DataContext context = 3;
+  optional google.protobuf.Struct integrations = 4 [(oae.v1.field_rules) = "M-integrations M-object-fields"];
+  optional string name = 5;
+  optional string category = 6;
+  optional google.protobuf.Struct properties = 7 [(oae.v1.field_rules) = "M-object-fields"];
+  optional string original_timestamp = 8 [
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string sent_at = 9 [
+    (oae.v1.field_rules) = "B-instants",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string received_at = 10 [
+    (buf.validate.field).required = true,
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+}
+
+// OAE group event data (core 1.0.0)
+//
+// CloudEvents `data` payload for a group call (CE-data).
+message GroupData {
+  option (oae.v1.open) = true;
+  option (buf.validate.message).cel = {
+    id: "M-identity-least-one"
+    message: "userId or anonymousId"
+    expression: "has(this.user_id) || has(this.anonymous_id)"
+  };
+
+  optional string user_id = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional string anonymous_id = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional DataContext context = 3;
+  optional google.protobuf.Struct integrations = 4 [(oae.v1.field_rules) = "M-integrations M-object-fields"];
+  optional string group_id = 5 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-group-id"
+  ];
+  optional google.protobuf.Struct traits = 6 [(oae.v1.field_rules) = "M-object-fields"];
+  optional string original_timestamp = 7 [
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string sent_at = 8 [
+    (oae.v1.field_rules) = "B-instants",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string received_at = 9 [
+    (buf.validate.field).required = true,
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+}
+
+// OAE alias event data (core 1.0.0)
+//
+// CloudEvents `data` payload for an alias call (CE-data).
+message AliasData {
+  option (oae.v1.open) = true;
+
+  optional string user_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids",
+    (oae.v1.required_rules) = "M-call-required M-alias-user-id"
+  ];
+  optional string anonymous_id = 2 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-identity-ids"
+  ];
+  optional DataContext context = 3;
+  optional google.protobuf.Struct integrations = 4 [(oae.v1.field_rules) = "M-integrations M-object-fields"];
+  // The earlier identity, usually the anonymousId of the same visitor.
+  optional string previous_id = 5 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-alias-previous-id"
+  ];
+  optional string original_timestamp = 6 [
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string sent_at = 7 [
+    (oae.v1.field_rules) = "B-instants",
+    (oae.v1.schema_format) = "date-time"
+  ];
+  optional string received_at = 8 [
+    (buf.validate.field).required = true,
+    (oae.v1.field_rules) = "CE-data",
+    (oae.v1.schema_format) = "date-time"
+  ];
+}

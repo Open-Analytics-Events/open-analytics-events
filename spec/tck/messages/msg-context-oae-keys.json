@@ -1,0 +1,32 @@
+{
+  "id": "msg-context-oae-keys",
+  "title": "Every OAE-defined context key at once",
+  "schema": "track",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "M-session-id",
+    "M-consent",
+    "M-oae-context",
+    "M-spec-version",
+    "M-context-ip"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x",
+    "context": {
+      "sessionId": "s_1",
+      "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+      "tracestate": "rojo=00f067aa0ba902b7",
+      "consent": {
+        "marketing": true,
+        "analytics": false
+      },
+      "ip": "203.0.113.7",
+      "oae": {
+        "specVersion": "1.0"
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "receiver-track-exact-numbers",
+  "title": "Numbers a double cannot hold pass through unchanged; without sentAt, time is receivedAt",
+  "profile": "core",
+  "rules": ["CE-numbers", "CE-time", "CE-partitionkey", "CE-data"],
+  "request": {
+    "method": "POST",
+    "path": "/v1/track",
+    "auth": "basic",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "track",
+      "messageId": "msg-7d21be03",
+      "timestamp": "2026-12-10T11:14:03.120Z",
+      "anonymousId": "a1b2c3",
+      "event": "Order Completed",
+      "properties": {
+        "order_id": "o_10",
+        "revenue": 19.99,
+        "currency": "EUR",
+        "ledger_id": 12345678901234567890,
+        "balance": -9007199254740993,
+        "rate": 0.1000000000000000000001
+      }
+    }
+  },
+  "expect": {
+    "status": 200,
+    "body": {
+      "success": true
+    },
+    "events": [
+      {
+        "specversion": "1.0",
+        "id": "msg-7d21be03",
+        "source": "urn:oae:web-main",
+        "type": "com.example.oae.track.order_completed.v1",
+        "time": "2026-12-10T11:14:04.500Z",
+        "datacontenttype": "application/json",
+        "dataschema": "https://schemas.example.com/oae/events/track/order_completed/1.0.0.json",
+        "partitionkey": "f2e1e9c41c9d54cee3770373b9dfe028",
+        "eventname": "Order Completed",
+        "data": {
+          "anonymousId": "a1b2c3",
+          "event": "Order Completed",
+          "properties": {
+            "order_id": "o_10",
+            "revenue": 19.99,
+            "currency": "EUR",
+            "ledger_id": 12345678901234567890,
+            "balance": -9007199254740993,
+            "rate": 0.1000000000000000000001
+          },
+          "originalTimestamp": "2026-12-10T11:14:03.120Z",
+          "receivedAt": "2026-12-10T11:14:04.500Z"
+        }
+      }
+    ],
+    "timeChecks": [
+      {
+        "eventIndex": 0,
+        "relation": "equals_received_at"
+      }
+    ]
+  }
+}

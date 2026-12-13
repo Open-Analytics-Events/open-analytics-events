@@ -1,0 +1,16 @@
+{
+  "id": "msg-writekey-body",
+  "title": "The credential in the body",
+  "schema": "identify",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "M-write-key",
+    "B-auth"
+  ],
+  "message": {
+    "type": "identify",
+    "userId": "u",
+    "writeKey": "tck_write_key"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "msg-type-mismatch",
+  "title": "A track body posted to /v1/page: body type and path disagree",
+  "schema": "page",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "B-type-path"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x"
+  },
+  "reason": {
+    "rule": "B-type-path",
+    "pointer": "/type"
+  }
+}

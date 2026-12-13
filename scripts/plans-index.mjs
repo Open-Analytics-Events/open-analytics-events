@@ -218,6 +218,11 @@ async function main(mode) {
   if (mode && !["--check", "--open"].includes(mode))
     throw new Error("Usage: node scripts/plans-index.mjs [--check | --open]");
   const dir = join(dirname(fileURLToPath(import.meta.url)), "../docs/plans");
+  // The plans are kept out of the public repository.
+  if (mode === "--check" && !existsSync(dir)) {
+    console.log("Plans index skipped (no docs/plans)");
+    return;
+  }
   const plans = loadPlans(dir);
   const errors = plans.flatMap((p) => validatePlan(p.file, p.fm));
   if (!errors.length) errors.push(...validateSet(plans));

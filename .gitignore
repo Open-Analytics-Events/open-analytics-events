@@ -16,6 +16,9 @@ coverage/
 .env
 .env.*
 
+# The operator's secrets server
+.infisical.yaml
+
 # Editors and OS
 .DS_Store
 .idea/
@@ -25,6 +28,5 @@ coverage/
 # Personal Claude Code settings (the skills in .claude/ are committed)
 .claude/settings.local.json
 
-# Not versioned for the moment (owner, 2026-12-12): until they are in a better state
+# Kept local for now
 /docs/
-/spec/

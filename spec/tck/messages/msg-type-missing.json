@@ -1,0 +1,19 @@
+{
+  "id": "msg-type-missing",
+  "title": "type is absent",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-call-type",
+    "M-call-required"
+  ],
+  "message": {
+    "anonymousId": "a",
+    "event": "x"
+  },
+  "reason": {
+    "rule": "M-call-required",
+    "pointer": "/type"
+  }
+}

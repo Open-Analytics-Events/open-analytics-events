@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cloudevent.schema.json",
+  "title": "CloudEvents 1.0 JSON format (OAE receiver)",
+  "type": "object",
+  "required": ["specversion", "id", "source", "type"],
+  "properties": {
+    "specversion": { "const": "1.0" },
+    "id": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "minLength": 1, "format": "uri-reference" },
+    "type": { "type": "string", "minLength": 1 },
+    "datacontenttype": { "type": "string", "minLength": 1 },
+    "dataschema": { "type": "string", "format": "uri" },
+    "subject": { "type": "string", "minLength": 1 },
+    "time": { "type": "string", "format": "date-time" },
+    "data": {},
+    "data_base64": { "type": "string" }
+  },
+  "propertyNames": {
+    "pattern": "^(data_base64|[a-z0-9]{1,20})$"
+  },
+  "additionalProperties": {
+    "anyOf": [{ "type": "string" }, { "type": "integer" }, { "type": "boolean" }]
+  }
+}

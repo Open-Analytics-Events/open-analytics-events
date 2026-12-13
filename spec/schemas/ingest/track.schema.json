@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track.schema.json",
+  "title": "OAE track message (format 1.0)",
+  "description": "One track call as a client sends it: the body of /v1/track and an item of /v1/batch. Required beyond the common fields: event.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "x-oae-rule": "M-call-type B-type-path",
+      "const": "track"
+    },
+    "messageId": {
+      "$ref": "common.schema.json#/$defs/messageId"
+    },
+    "timestamp": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "sentAt": {
+      "$ref": "common.schema.json#/$defs/sentAt"
+    },
+    "userId": {
+      "$ref": "common.schema.json#/$defs/userId"
+    },
+    "anonymousId": {
+      "$ref": "common.schema.json#/$defs/anonymousId"
+    },
+    "context": {
+      "$ref": "common.schema.json#/$defs/context"
+    },
+    "integrations": {
+      "$ref": "common.schema.json#/$defs/integrations"
+    },
+    "writeKey": {
+      "$ref": "common.schema.json#/$defs/writeKey"
+    },
+    "event": {
+      "type": "string",
+      "x-oae-rule": "M-track-event",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Name of what the user did. Not empty, at most 200 characters."
+    },
+    "properties": {
+      "$ref": "common.schema.json#/$defs/properties"
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "type": true
+      },
+      "required": [
+        "type"
+      ],
+      "x-oae-rule": "M-call-required"
+    },
+    {
+      "properties": {
+        "event": true
+      },
+      "required": [
+        "event"
+      ],
+      "x-oae-rule": "M-call-required"
+    }
+  ],
+  "anyOf": [
+    {
+      "properties": {
+        "userId": true
+      },
+      "required": [
+        "userId"
+      ],
+      "x-oae-rule": "M-identity-least-one"
+    },
+    {
+      "properties": {
+        "anonymousId": true
+      },
+      "required": [
+        "anonymousId"
+      ],
+      "x-oae-rule": "M-identity-least-one"
+    }
+  ],
+  "additionalProperties": true
+}

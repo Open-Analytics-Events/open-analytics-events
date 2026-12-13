@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package oae.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option java_multiple_files = true;
+option java_package = "io.openanalyticsevents.oae.v1";
+
+// What the generated JSON Schemas need next to the Protovalidate rules: the rule ids of the model
+// (`M-...`, spec/model.md) and of the binding (`B-...`, spec/bindings), and two forms that
+// Protovalidate has no rule for. The generator reads them; nothing checks them at run time.
+
+extend google.protobuf.FieldOptions {
+  // Rule ids that the constraints on this field's value belong to, space-separated.
+  string field_rules = 50001;
+  // Rule ids of the `required` constraint of this field, when it is required. Default: M-call-required.
+  string required_rules = 50002;
+  // A JSON Schema `format` keyword: a written form Protovalidate has no rule for (today: date-time).
+  string schema_format = 50003;
+}
+
+extend google.protobuf.MessageOptions {
+  // Rule ids annotated on the JSON object of the message itself.
+  string message_rules = 50001;
+  // Unknown fields are allowed in the JSON object of the message (M-context-open).
+  bool open = 50002;
+}

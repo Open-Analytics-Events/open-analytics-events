@@ -1,0 +1,20 @@
+{
+  "id": "msg-integrations-array",
+  "title": "integrations is an array",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-integrations"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x",
+    "integrations": []
+  },
+  "reason": {
+    "rule": "M-integrations",
+    "pointer": "/integrations"
+  }
+}

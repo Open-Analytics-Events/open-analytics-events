@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "OAE common message definitions (format 1.0)",
+  "description": "The fields every message may carry and the fields that several calls share (spec/model.md). Not a message of the wire: the generated schemas name each field as a definition that the calls refer to.",
+  "$defs": {
+    "messageId": {
+      "type": "string",
+      "x-oae-rule": "M-message-id",
+      "minLength": 1,
+      "description": "Identifies the message. OAE libraries always send one and keep it across retries."
+    },
+    "timestamp": {
+      "type": "string",
+      "x-oae-rule": "B-instants",
+      "format": "date-time",
+      "description": "When the application made the call."
+    },
+    "sentAt": {
+      "type": "string",
+      "x-oae-rule": "B-instants",
+      "format": "date-time",
+      "description": "When the request carrying the message was sent."
+    },
+    "userId": {
+      "type": "string",
+      "x-oae-rule": "M-identity-ids",
+      "minLength": 1
+    },
+    "anonymousId": {
+      "type": "string",
+      "x-oae-rule": "M-identity-ids",
+      "minLength": 1
+    },
+    "context": {
+      "$ref": "context.schema.json"
+    },
+    "integrations": {
+      "type": "object",
+      "x-oae-rule": "M-integrations M-object-fields",
+      "description": "Routing hints of the application; passed through unchanged, never interpreted."
+    },
+    "writeKey": {
+      "type": "string",
+      "x-oae-rule": "M-write-key",
+      "minLength": 1,
+      "description": "Credential when the binding carries it in the body; never stored."
+    },
+    "properties": {
+      "type": "object",
+      "x-oae-rule": "M-object-fields",
+      "description": "Free to the application."
+    },
+    "traits": {
+      "type": "object",
+      "x-oae-rule": "M-object-fields",
+      "description": "Free to the application."
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "msg-timestamp-offset",
+  "title": "RFC 3339 with a numeric offset, and without milliseconds, is an instant",
+  "schema": "identify",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "B-instants"
+  ],
+  "message": {
+    "type": "identify",
+    "userId": "u",
+    "timestamp": "2026-12-10T13:14:03.120+02:00",
+    "sentAt": "2026-12-10T13:14:04Z"
+  }
+}

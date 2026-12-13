@@ -1,0 +1,11 @@
+# Buf workspace of the OAE model: the protobuf definitions under proto/ are the source of the schemas
+# and of the TypeScript and Java types (ADR-007). `just generate` runs the plugins in buf.gen.yaml.
+version: v2
+modules:
+  - path: proto
+lint:
+  use: [STANDARD]
+breaking:
+  use: [FILE]
+deps:
+  - buf.build/bufbuild/protovalidate

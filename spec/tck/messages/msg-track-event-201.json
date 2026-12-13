@@ -1,0 +1,19 @@
+{
+  "id": "msg-track-event-201",
+  "title": "event has 201 characters",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-track-event"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "reason": {
+    "rule": "M-track-event",
+    "pointer": "/event"
+  }
+}

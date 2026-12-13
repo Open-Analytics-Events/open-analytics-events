@@ -1,0 +1,11 @@
+{
+  "sourceId": "web-main",
+  "writeKey": "tck_write_key",
+  "partitionSecret": "test-secret",
+  "typePrefix": "com.example.oae",
+  "schemaBaseUri": "https://schemas.example.com/oae",
+  "registryDir": "registry",
+  "unplannedMode": "quarantine",
+  "keepIp": false,
+  "sinkContentMode": "binary-or-structured"
+}

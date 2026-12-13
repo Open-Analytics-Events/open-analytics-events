@@ -1,0 +1,25 @@
+{
+  "id": "msg-oae-unknown-key",
+  "title": "a key other than specVersion in context.oae",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-oae-context"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": "x",
+    "context": {
+      "oae": {
+        "specVersion": "1.0",
+        "foo": "bar"
+      }
+    }
+  },
+  "reason": {
+    "rule": "M-oae-context",
+    "pointer": "/context/oae/foo"
+  }
+}

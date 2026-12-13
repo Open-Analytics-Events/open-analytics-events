@@ -1,0 +1,19 @@
+{
+  "id": "msg-alias-missing-previous",
+  "title": "alias without previousId",
+  "schema": "alias",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-alias-previous-id",
+    "M-call-required"
+  ],
+  "message": {
+    "type": "alias",
+    "userId": "u"
+  },
+  "reason": {
+    "rule": "M-call-required",
+    "pointer": "/previousId"
+  }
+}

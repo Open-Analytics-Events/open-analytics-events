@@ -1,0 +1,15 @@
+{
+  "id": "msg-track-user-only",
+  "title": "track with userId only",
+  "schema": "track",
+  "valid": true,
+  "sender": "any",
+  "rules": [
+    "M-identity-least-one"
+  ],
+  "message": {
+    "type": "track",
+    "userId": "u_123",
+    "event": "x"
+  }
+}

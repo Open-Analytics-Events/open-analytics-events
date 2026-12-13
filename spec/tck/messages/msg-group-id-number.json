@@ -1,0 +1,19 @@
+{
+  "id": "msg-group-id-number",
+  "title": "groupId is a number",
+  "schema": "group",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-group-id"
+  ],
+  "message": {
+    "type": "group",
+    "userId": "u",
+    "groupId": 42
+  },
+  "reason": {
+    "rule": "M-group-id",
+    "pointer": "/groupId"
+  }
+}

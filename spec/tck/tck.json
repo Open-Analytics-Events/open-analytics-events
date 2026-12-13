@@ -1,0 +1,16 @@
+{
+  "tckVersion": "1.3.1",
+  "specVersion": "1.0",
+  "formatVersion": "1.0",
+  "messages": "messages/",
+  "messageCases": "messages/*.json",
+  "clientCases": "client/cases/*.json",
+  "receiverCases": "receiver/cases/*.json",
+  "receiverConfig": "receiver/config.json",
+  "gaps": "gaps.json",
+  "defaults": {
+    "writeKey": "tck_write_key",
+    "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+    "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11"
+  }
+}

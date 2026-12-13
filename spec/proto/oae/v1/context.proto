@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package oae.v1;
+
+import "buf/validate/validate.proto";
+import "oae/v1/annotations.proto";
+
+option java_multiple_files = true;
+option java_package = "io.openanalyticsevents.oae.v1";
+
+// OAE context (format 1.0)
+//
+// The circumstances of a call. OAE defines the properties below; other keys pass through untouched
+// (M-context-open).
+message Context {
+  option (oae.v1.open) = true;
+  option (oae.v1.message_rules) = "M-object-fields";
+
+  // Opaque id grouping the calls of one visit; never derived from a user identifier.
+  optional string session_id = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (oae.v1.field_rules) = "M-session-id"
+  ];
+  // W3C Trace Context traceparent, version 00. Only checked to be a string here: an invalid value is ignored, not rejected.
+  optional string traceparent = 2 [(oae.v1.field_rules) = "M-trace-context"];
+  // W3C Trace Context tracestate. Only checked to be a string here.
+  optional string tracestate = 3 [(oae.v1.field_rules) = "M-trace-context"];
+  // Consent category name to true or false.
+  map<string, bool> consent = 4 [(oae.v1.field_rules) = "M-consent"];
+  // Caller's IP address. Server-side libraries only; removed by the receiver before storing by default.
+  optional string ip = 5 [(oae.v1.field_rules) = "M-context-ip"];
+  // Keys OAE reserves. Today only specVersion.
+  optional OaeContext oae = 6 [(oae.v1.field_rules) = "M-oae-context"];
+
+  message OaeContext {
+    // Format revision this message follows.
+    optional string spec_version = 1 [
+      (buf.validate.field).string.const = "1.0",
+      (oae.v1.field_rules) = "M-spec-version"
+    ];
+  }
+}

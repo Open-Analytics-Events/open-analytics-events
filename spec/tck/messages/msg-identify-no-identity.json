@@ -1,0 +1,20 @@
+{
+  "id": "msg-identify-no-identity",
+  "title": "identify with traits but no identifier",
+  "schema": "identify",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-identity-least-one"
+  ],
+  "message": {
+    "type": "identify",
+    "traits": {
+      "plan": "pro"
+    }
+  },
+  "reason": {
+    "rule": "M-identity-least-one",
+    "pointer": "/userId"
+  }
+}

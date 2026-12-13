@@ -1,0 +1,21 @@
+{
+  "id": "msg-traits-array",
+  "title": "traits is an array, not an object",
+  "schema": "identify",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-object-fields"
+  ],
+  "message": {
+    "type": "identify",
+    "userId": "u",
+    "traits": [
+      "a"
+    ]
+  },
+  "reason": {
+    "rule": "M-object-fields",
+    "pointer": "/traits"
+  }
+}

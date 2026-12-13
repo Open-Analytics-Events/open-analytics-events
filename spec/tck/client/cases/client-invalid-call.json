@@ -1,0 +1,120 @@
+{
+  "id": "client-invalid-call",
+  "title": "A call that cannot be sent raises nothing, is reported invalid and never sent",
+  "rules": [
+    "B-invalid-call",
+    "B-reports"
+  ],
+  "start": "2026-12-10T11:14:00.000Z",
+  "ids": [
+    "0192a0de-0f3a-7cc0-8f2e-000000000000",
+    "0192a0de-0f3a-7cc0-8f2e-000000000001",
+    "0192a0de-0f3a-7cc0-8f2e-000000000002",
+    "0192a0de-0f3a-7cc0-8f2e-000000000003",
+    "0192a0de-0f3a-7cc0-8f2e-000000000004",
+    "0192a0de-0f3a-7cc0-8f2e-000000000005"
+  ],
+  "config": {},
+  "steps": [
+    {
+      "track": {}
+    },
+    {
+      "track": {
+        "event": ""
+      }
+    },
+    {
+      "track": {
+        "event": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "group": {
+        "groupId": ""
+      }
+    },
+    {
+      "alias": {
+        "previousId": "visitor-1"
+      }
+    },
+    {
+      "track": {
+        "event": "Played Song"
+      }
+    },
+    {
+      "flush": true
+    },
+    {
+      "respond": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    }
+  ],
+  "expect": {
+    "requests": [
+      {
+        "atMs": 0,
+        "method": "POST",
+        "path": "/v1/batch",
+        "auth": "basic",
+        "contentType": "application/json",
+        "body": {
+          "batch": [
+            {
+              "type": "track",
+              "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000005",
+              "timestamp": "2026-12-10T11:14:00.000Z",
+              "sentAt": "2026-12-10T11:14:00.000Z",
+              "anonymousId": "0192a0de-0f3a-7cc0-8c0a-1b2c3d4e5f60",
+              "event": "Played Song",
+              "context": {
+                "sessionId": "0192a0de-0f3a-7cc0-9c3e-2ad1a67f0c11",
+                "oae": {
+                  "specVersion": "1.0"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "reports": [
+      {
+        "atMs": 0,
+        "code": "invalid",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000000"
+      },
+      {
+        "atMs": 0,
+        "code": "invalid",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000001"
+      },
+      {
+        "atMs": 0,
+        "code": "invalid",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000002"
+      },
+      {
+        "atMs": 0,
+        "code": "invalid",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000003"
+      },
+      {
+        "atMs": 0,
+        "code": "invalid",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000004"
+      },
+      {
+        "atMs": 0,
+        "code": "delivered",
+        "messageId": "0192a0de-0f3a-7cc0-8f2e-000000000005"
+      }
+    ]
+  }
+}

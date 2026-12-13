@@ -1,0 +1,19 @@
+{
+  "id": "msg-track-event-empty",
+  "title": "event is empty",
+  "schema": "track",
+  "valid": false,
+  "sender": "any",
+  "rules": [
+    "M-track-event"
+  ],
+  "message": {
+    "type": "track",
+    "anonymousId": "a",
+    "event": ""
+  },
+  "reason": {
+    "rule": "M-track-event",
+    "pointer": "/event"
+  }
+}

@@ -1,0 +1,12 @@
+# The generators of the model (ADR-007), run by `just generate`. The output is committed and never edited by hand.
+# This template: TypeScript with protobuf-es, the local plugin of the modelgen package. It also generates
+# the Protovalidate definitions, which the JSON Schema generator reads the rules with.
+# Java comes from protoc itself, which `just generate` runs on the descriptor set (modelgen/src/cli.ts).
+version: v2
+inputs:
+  - directory: proto
+  - module: buf.build/bufbuild/protovalidate
+plugins:
+  - local: protoc-gen-es
+    opt: [target=ts, import_extension=.ts]
+    out: ../clients/typescript/packages/proto/src/gen
