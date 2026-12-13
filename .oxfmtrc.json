@@ -1,0 +1,14 @@
+{
+  "$schema": "./clients/typescript/node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": false,
+  "ignorePatterns": [
+    "**/node_modules/",
+    "**/dist/",
+    "**/target/",
+    "**/coverage/",
+    "**/src/gen/",
+    "**/pnpm-lock.yaml",
+    "work/"
+  ]
+}

@@ -1,32 +1,32 @@
 {
   "name": "@openanalyticsevents/browser",
   "version": "0.2.0",
-  "type": "module",
+  "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
+  "bugs": {
+    "url": "https://github.com/Open-Analytics-Events/open-analytics-events/issues"
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Open-Analytics-Events/open-analytics-events.git",
     "directory": "clients/typescript/packages/browser"
   },
-  "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
-  "bugs": {
-    "url": "https://github.com/Open-Analytics-Events/open-analytics-events/issues"
-  },
-  "sideEffects": false,
   "files": [
     "dist"
   ],
+  "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
   "publishConfig": {
-    "access": "public",
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       }
-    }
+    },
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

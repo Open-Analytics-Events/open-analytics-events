@@ -2,8 +2,8 @@
   "name": "@openanalyticsevents/modelgen",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
   "description": "The generators of the OAE model: Buf, protobuf-es and the JSON Schema plugin (`just generate`).",
+  "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },

@@ -48,10 +48,9 @@ install-ts:
     cd clients/typescript && pnpm install --frozen-lockfile
     cd clients/typescript && pnpm --filter @openanalyticsevents/browser exec playwright install chromium
 
-# TypeScript workspace: ESLint, tsc, Vitest.
+# TypeScript workspace, examples and server: Oxlint, tsc, Vitest.
 ts:
     cd clients/typescript && pnpm lint && pnpm typecheck && pnpm test
-    clients/typescript/node_modules/.bin/eslint -c clients/typescript/eslint.config.js examples server
 
 # Java modules: compile, JUnit, Spotless check (JDK from SDKMAN, Maven through the wrapper). `clean`
 # because the compiler plugin can miss a file restored with the same size and mtime second.
@@ -68,11 +67,11 @@ server-java:
     cd clients/java && ./mvnw -B -q install -DskipTests -Dspotless.check.skip=true
     cd server/java && ./mvnw -B clean verify
 
-# Format everything: Prettier (TypeScript workspace and scripts), Spotless (Java).
+# Format everything: Oxfmt (TypeScript workspace, examples, server, scripts), Spotless (Java).
 fmt: fmt-ts fmt-java fmt-server-java
 
 fmt-ts:
-    cd clients/typescript && pnpm format && pnpm exec prettier --config .prettierrc.json --ignore-path ../../.gitignore --write ../../scripts ../../examples ../../server
+    cd clients/typescript && pnpm format
 
 fmt-java:
     cd clients/java && ./mvnw -B -q spotless:apply
@@ -81,7 +80,7 @@ fmt-java:
 fmt-check: fmt-ts-check fmt-java-check fmt-server-java-check
 
 fmt-ts-check:
-    cd clients/typescript && pnpm format:check && pnpm exec prettier --config .prettierrc.json --ignore-path ../../.gitignore --check ../../scripts ../../examples ../../server
+    cd clients/typescript && pnpm format:check
 
 fmt-java-check:
     cd clients/java && ./mvnw -B spotless:check

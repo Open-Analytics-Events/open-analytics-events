@@ -5,6 +5,9 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { brokenLinks, check, linkTargets, markdownFiles } from "./links-check.mjs";
 
+// Discards a line of output a test does not look at.
+const ignore = () => undefined;
+
 test("relative link targets are extracted and stripped of anchors", () => {
   const text =
     '[a](b.md#x) ![i](img.png) [e](<c d.md>) [u](https://x.y/z) [m](mailto:a@b.c) [r](/abs) [h](#only) [t](target "title")';
@@ -40,25 +43,14 @@ test("check walks directories, reports every broken link and returns an exit cod
   writeFileSync(join(dir, "node_modules", "dep.md"), "[x](gone.md)\n");
   try {
     assert.deepEqual(markdownFiles(dir), [join(dir, "a.md"), join(dir, "b.md")]);
-    assert.equal(
-      check(
-        [],
-        () => {},
-        () => {},
-      ),
-      0,
-    ); // an explicit empty list checks nothing
+    assert.equal(check([], ignore, ignore), 0); // an explicit empty list checks nothing
     assert.equal(
       check([join(dir, "b.md")], (l) => lines.push(l)),
       0,
     );
     assert.match(lines[0], /1 Markdown files/);
     assert.equal(
-      check(
-        [dir, "missing-dir"],
-        () => {},
-        (l) => lines.push(l),
-      ),
+      check([dir, "missing-dir"], ignore, (l) => lines.push(l)),
       1,
     );
   } finally {

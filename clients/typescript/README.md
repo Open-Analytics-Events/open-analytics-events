@@ -4,8 +4,8 @@ A pnpm workspace. `just` recipes at the repository root run everything; from thi
 
 ```sh
 pnpm install
-pnpm verify   # eslint, tsc, vitest, prettier --check
-pnpm format   # prettier --write
+pnpm verify   # oxlint, tsc, vitest, oxfmt --check
+pnpm format   # oxfmt
 ```
 
 Packages live in `packages/*` and are private until publishing is decided. The page tests need Chromium

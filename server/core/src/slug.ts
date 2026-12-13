@@ -1,7 +1,8 @@
 export type CoreCallType = "identify" | "track" | "page" | "screen" | "group" | "alias";
 
 export type Result<T, E extends string = string> =
-  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly code: E };
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly code: E };
 
 export const RESERVED_UNPLANNED_SLUG = "unplanned";
 

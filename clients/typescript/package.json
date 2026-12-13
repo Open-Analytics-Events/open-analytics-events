@@ -2,27 +2,25 @@
   "name": "oae-clients-ts",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
   "scripts": {
     "build": "pnpm -r --if-present build",
-    "lint": "eslint .",
+    "lint": "cd ../.. && oxlint clients/typescript examples server scripts",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "vitest run",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "cd ../.. && oxfmt clients/typescript examples server scripts",
+    "format:check": "cd ../.. && oxfmt --check clients/typescript examples server scripts",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm format:check"
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
     "@types/node": "24.10.15",
-    "eslint": "10.16.0",
-    "globals": "17.15.0",
-    "prettier": "3.10.2",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
   },
   "pnpm": {
     "ignoredBuiltDependencies": [

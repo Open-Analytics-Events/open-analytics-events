@@ -4,6 +4,8 @@ One line per completed plan step, newest first. Format: `- YYYY-MM-DD — PLAN-N
 
 ## Unreleased
 
+- 2026-12-13 — Tooling: Oxlint (with type-aware promise rules) and Oxfmt replace ESLint and Prettier.
+
 ## 0.2.0 — 2026-12-13
 
 - 2026-12-13 — PLAN-19 review fixes: rows are written inside a real DuckDB transaction and straight into `events` (no staging table); events being written count against the buffer limit; an event without a readable `time` is refused; retries back off; `close()` no longer hangs on a database that cannot be written and reports the lost events; tests for each flush trigger and for offline use.

@@ -2,8 +2,8 @@
   "name": "@openanalyticsevents/server-collector",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
   "description": "OAE HTTP collector pipeline: edge, validation, and CloudEvents publishing.",
+  "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"

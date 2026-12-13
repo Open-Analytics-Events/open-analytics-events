@@ -1,33 +1,33 @@
 {
   "name": "@openanalyticsevents/model",
   "version": "0.2.0",
-  "type": "module",
+  "description": "The domain layer of the OAE model for TypeScript: the six calls, identity, the value objects and the open objects. No delivery, no HTTP, no protobuf runtime.",
+  "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
+  "bugs": {
+    "url": "https://github.com/Open-Analytics-Events/open-analytics-events/issues"
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Open-Analytics-Events/open-analytics-events.git",
     "directory": "clients/typescript/packages/model"
   },
-  "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
-  "bugs": {
-    "url": "https://github.com/Open-Analytics-Events/open-analytics-events/issues"
-  },
-  "description": "The domain layer of the OAE model for TypeScript: the six calls, identity, the value objects and the open objects. No delivery, no HTTP, no protobuf runtime.",
-  "sideEffects": false,
   "files": [
     "dist"
   ],
+  "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
   "publishConfig": {
-    "access": "public",
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       }
-    }
+    },
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

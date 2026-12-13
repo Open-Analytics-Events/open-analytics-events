@@ -32,7 +32,8 @@ export const DEFAULT_RETRY_BASE_MS = 100;
 export const DEFAULT_OPTIONAL_QUEUE_CAPACITY = 1024;
 
 export type PublishResult =
-  { readonly ok: true } | { readonly ok: false; readonly status: 503; readonly retryAfter: number };
+  | { readonly ok: true }
+  | { readonly ok: false; readonly status: 503; readonly retryAfter: number };
 
 export function sinksForSource(source: SourceConfig, sinks: readonly Sink[]): readonly Sink[] {
   if (!source.sinks) return sinks;
