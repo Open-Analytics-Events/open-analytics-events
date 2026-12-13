@@ -151,7 +151,7 @@ Published packages share one version across npm (`@openanalyticsevents/spec`, `m
    ```
 3. Release from a clean `main`:
    ```sh
-   mise x -- just release 0.1.0
+   mise x -- just release 0.2.0
    ```
    It runs `just verify` and the dry run, asks for the tag name, then tags and pushes `main` with the tag.
 

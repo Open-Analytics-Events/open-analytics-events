@@ -4,9 +4,15 @@ One line per completed plan step, newest first. Format: `- YYYY-MM-DD — PLAN-N
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-13
+
 - 2026-12-13 — PLAN-19 review fixes: rows are written inside a real DuckDB transaction and straight into `events` (no staging table); events being written count against the buffer limit; an event without a readable `time` is refused; retries back off; `close()` no longer hangs on a database that cannot be written and reports the lost events; tests for each flush trigger and for offline use.
 - 2026-12-13 — PLAN-19 step 2: added `oae-io-duckdb` to the Java release and package checks; documented receiver wiring, queries, limits and crash-loss semantics; the packaged consumer now sends and queries a stored event.
 - 2026-12-13 — PLAN-19 step 1: added the buffered `oae-io-duckdb` sink, wide `events` table, `(source, id)` deduplicating view, exact JSON storage, bounded concurrent acceptance, timed/count/close flushing and retry-on-failure tests.
+
+## 0.1.0 — 2026-12-13
+
+- 2026-12-13 — PLAN-18 step 4: 0.1.0 released to npm and Maven Central.
 - 2026-12-13 — PLAN-18 step 4: added `just release <version>`, which checks the version and the tree, runs `just verify` and the dry run, and after confirmation tags and pushes.
 - 2026-12-13 — PLAN-18 review fixes: packages carry `LICENSE` and no source maps or hidden files; the browser and Node clients report library version 0.1.0; `just release-version` (in `verify`) holds all versions together; the npm and Java consumer checks now really run and use the packages; the release workflow has a secret-free verify job as dry run and gate, publishes only from a tag, and uses current actions and Maven plugins.
 - 2026-12-13 — PLAN-18 steps 2-4: added TypeScript build configs (`tsconfig.build.json`) and npm publish metadata/exports for `spec`, `model`, `core`, `browser`, `node`, `testkit` (bundling `spec/schemas` and `spec/tck` in `spec`), `just pack-npm`; unified Java version `0.1.0`, Maven Central metadata and `release` profile (sources, Javadoc, GPG, Central publishing), `just pack-java`; added `.github/workflows/release.yml`, `just release-dry-run`, and release procedure in `README.md`.
