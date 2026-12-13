@@ -39,7 +39,9 @@ schemas and the TypeScript and Java types are generated from them with `mise x -
 `just verify` fails when generated code is stale.
 
 The repository contains [spec/](spec/README.md), the [TypeScript workspace](clients/typescript/README.md),
-and the [Java Maven modules](clients/java/README.md).
+the [Java Maven modules](clients/java/README.md), and the embeddable Java receiver (`server/java/oae-receiver`,
+which applies the same consent gating and `piiAction` controls — `HASH` by default with `piiSecret`,
+`DROP`, or `ALLOW` — as the collector).
 The project is licensed under [Apache-2.0](LICENSE). For now one maintainer governs the format; there is
 no shared governance yet. Nothing is published yet.
 

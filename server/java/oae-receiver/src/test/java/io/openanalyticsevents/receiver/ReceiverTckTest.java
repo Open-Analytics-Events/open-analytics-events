@@ -39,7 +39,8 @@ class ReceiverTckTest {
                         config.path("writeKey").asString(),
                         Set.of(),
                         Source.UnplannedMode.QUARANTINE,
-                        false))
+                        false,
+                        Source.PiiAction.ALLOW))
                 .partitionSecret(config.path("partitionSecret").asString())
                 .build();
         ObjectNode body = ((ObjectNode) test.get("message")).deepCopy();
@@ -157,7 +158,8 @@ class ReceiverTckTest {
                     config.path("writeKey").asString(),
                     Set.of(),
                     mode,
-                    config.path("keepIp").asBoolean()))
+                    config.path("keepIp").asBoolean(),
+                    Source.PiiAction.ALLOW))
             .partitionSecret(config.path("partitionSecret").asString());
     if (dlq != null) builder.deadLetterSink(dlq);
     return builder.build();

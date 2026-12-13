@@ -45,7 +45,8 @@ class ParityTest {
     return OaeReceiver.builder(registry(), sink)
         .source(source(Source.UnplannedMode.ALLOW))
         .deadLetterSink(deadLetters)
-        .partitionSecret("test-secret");
+        .partitionSecret("test-secret")
+        .piiSecret("test-pii-secret");
   }
 
   private static ReceiverResponse send(
@@ -168,6 +169,7 @@ class ParityTest {
             .source(source(Source.UnplannedMode.QUARANTINE))
             .deadLetterSink(deadLetters)
             .partitionSecret("test-secret")
+            .piiSecret("test-pii-secret")
             .build();
     send(
         receiver,
@@ -189,12 +191,14 @@ class ParityTest {
                 })
             .source(source(Source.UnplannedMode.ALLOW))
             .partitionSecret("test-secret")
+            .piiSecret("test-pii-secret")
             .build();
     assertEquals(503, send(throwing, "POST", "/v1/identify", Map.of(), IDENTIFY).status());
     var empty =
         OaeReceiver.builder(registry(), events -> null)
             .source(source(Source.UnplannedMode.ALLOW))
             .partitionSecret("test-secret")
+            .piiSecret("test-pii-secret")
             .build();
     assertEquals(503, send(empty, "POST", "/v1/identify", Map.of(), IDENTIFY).status());
   }
@@ -206,6 +210,7 @@ class ParityTest {
         OaeReceiver.builder(registry(), events -> pending)
             .source(source(Source.UnplannedMode.ALLOW))
             .partitionSecret("test-secret")
+            .piiSecret("test-pii-secret")
             .sinkTimeout(java.time.Duration.ofMillis(10))
             .build();
     assertEquals(503, send(receiver, "POST", "/v1/identify", Map.of(), IDENTIFY).status());

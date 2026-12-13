@@ -22,8 +22,10 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
@@ -39,11 +41,23 @@ public final class OaeReceiver {
   private static final DateTimeFormatter TIME =
       DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC);
   private static final System.Logger LOG = System.getLogger(OaeReceiver.class.getName());
+  private static final Set<String> IDENTIFIER_TRAITS =
+      Set.of(
+          "address",
+          "email",
+          "firstName",
+          "id",
+          "lastName",
+          "name",
+          "phone",
+          "username",
+          "website");
   private final List<Source> sources;
   private final Registry registry;
   private final EventSink sink;
   private final EventSink deadLetterSink;
   private final String partitionSecret;
+  private final String piiSecret;
   private final Duration sinkTimeout;
   private final int maxMessageBytes;
   private final int maxRequestBytes;
@@ -51,6 +65,7 @@ public final class OaeReceiver {
   private final JsonMapper mapper = IngestSchemas.mapper();
   private final Map<String, Schema> schemas = new HashMap<>();
   private final AtomicLong quarantineDropped = new AtomicLong();
+  private final ConcurrentHashMap<String, AtomicLong> consentDropped = new ConcurrentHashMap<>();
   // UUIDv7 ({@code CE-id}), made as in the Java client.
   private final TimeOrderedEpochFactory messageIds =
       new TimeOrderedEpochFactory(new SecureRandom());
@@ -61,6 +76,7 @@ public final class OaeReceiver {
     sink = builder.sink;
     deadLetterSink = builder.deadLetterSink;
     partitionSecret = builder.partitionSecret;
+    piiSecret = builder.piiSecret;
     sinkTimeout = builder.sinkTimeout;
     maxMessageBytes = builder.maxMessageBytes;
     maxRequestBytes = builder.maxRequestBytes;
@@ -86,6 +102,21 @@ public final class OaeReceiver {
 
   public long quarantineDropped() {
     return quarantineDropped.get();
+  }
+
+  public long consentDropped() {
+    return consentDropped.values().stream().mapToLong(AtomicLong::get).sum();
+  }
+
+  public long consentDropped(String category) {
+    AtomicLong counter = consentDropped.get(category);
+    return counter == null ? 0L : counter.get();
+  }
+
+  public Map<String, Long> consentDroppedByCategory() {
+    Map<String, Long> snapshot = new HashMap<>();
+    consentDropped.forEach((k, v) -> snapshot.put(k, v.get()));
+    return Map.copyOf(snapshot);
   }
 
   /** Never throws: a failure is a response. */
@@ -282,6 +313,10 @@ public final class OaeReceiver {
     }
     if (selected == null && !registry.validateCore(call, data).isEmpty()) return "schema_violation";
 
+    Registry.PrivacyPolicy policy =
+        selected != null ? selected.privacy() : Registry.PrivacyPolicy.NONE;
+    if (!applyPrivacy(data, call, policy, source.piiAction())) return null;
+
     boolean track = call.equals("track");
     String type = registry.typePrefix() + "." + call;
     if (track) type += "." + (selected == null ? "unplanned" : eventSlug);
@@ -325,15 +360,77 @@ public final class OaeReceiver {
     return TIME.format(received);
   }
 
-  private String partitionKey(String identity) {
+  private boolean applyPrivacy(
+      ObjectNode data, String call, Registry.PrivacyPolicy policy, Source.PiiAction action) {
+    JsonNode consent = data.get("context") instanceof ObjectNode ctx ? ctx.get("consent") : null;
+    for (String category : policy.consentCategories()) {
+      if (!(consent instanceof ObjectNode consentObj)
+          || !consentObj.path(category).isBoolean()
+          || !consentObj.path(category).asBoolean()) {
+        consentDropped.computeIfAbsent(category, ignored -> new AtomicLong()).incrementAndGet();
+        return false;
+      }
+    }
+    if (action == Source.PiiAction.ALLOW) return true;
+    if (!policy.directProperties().isEmpty() && data.has("properties")) {
+      if (data.get("properties") instanceof ObjectNode props) {
+        protect(props, policy.directProperties(), action);
+      } else {
+        data.remove("properties");
+      }
+    }
+    if (call.equals("identify") && data.has("traits")) {
+      if (data.get("traits") instanceof ObjectNode traits) {
+        protect(traits, IDENTIFIER_TRAITS, action);
+      } else {
+        data.remove("traits");
+      }
+    }
+    if (data.get("context") instanceof ObjectNode ctx && ctx.has("traits")) {
+      if (ctx.get("traits") instanceof ObjectNode traits) {
+        protect(traits, IDENTIFIER_TRAITS, action);
+      } else {
+        ctx.remove("traits");
+      }
+    }
+    return true;
+  }
+
+  private void protect(ObjectNode container, Iterable<String> names, Source.PiiAction action) {
+    for (String name : names) {
+      if (!container.has(name)) continue;
+      JsonNode value = container.get(name);
+      if (action == Source.PiiAction.DROP || !value.isString()) {
+        container.remove(name);
+      } else {
+        container.put(name, HexFormat.of().formatHex(hmacSha256(piiSecret, value.asString())));
+      }
+    }
+  }
+
+  private static byte[] hmacSha256(String secret, String value) {
     try {
       Mac mac = Mac.getInstance("HmacSHA256");
-      mac.init(new SecretKeySpec(partitionSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-      return HexFormat.of()
-          .formatHex(mac.doFinal(identity.getBytes(StandardCharsets.UTF_8)), 0, 16);
+      mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+      return mac.doFinal(utf8(value));
     } catch (GeneralSecurityException e) {
       throw new IllegalStateException("HmacSHA256 is unavailable", e);
     }
+  }
+
+  /** As Node encodes it: U+FFFD for an unpaired surrogate, where Java would write {@code ?}. */
+  private static byte[] utf8(String value) {
+    var text = new StringBuilder(value.length());
+    value
+        .codePoints()
+        .forEach(c ->
+            text.appendCodePoint(
+                c >= Character.MIN_SURROGATE && c <= Character.MAX_SURROGATE ? 0xFFFD : c));
+    return text.toString().getBytes(StandardCharsets.UTF_8);
+  }
+
+  private String partitionKey(String identity) {
+    return HexFormat.of().formatHex(hmacSha256(partitionSecret, identity), 0, 16);
   }
 
   /** The CloudEvents {@code data} of a message ({@code CE-data}). */
@@ -432,6 +529,7 @@ public final class OaeReceiver {
     private final List<Source> sources = new ArrayList<>();
     private EventSink deadLetterSink;
     private String partitionSecret = "";
+    private String piiSecret = "";
     private Duration sinkTimeout = Duration.ofSeconds(5);
     private int maxMessageBytes = 32768;
     private int maxRequestBytes = 512000;
@@ -454,6 +552,11 @@ public final class OaeReceiver {
 
     public Builder partitionSecret(String secret) {
       partitionSecret = secret;
+      return this;
+    }
+
+    public Builder piiSecret(String secret) {
+      piiSecret = secret;
       return this;
     }
 
@@ -484,6 +587,9 @@ public final class OaeReceiver {
         throw new IllegalStateException("Source ids and write keys must be unique");
       if (partitionSecret == null || partitionSecret.isEmpty())
         throw new IllegalStateException("A partition secret is required");
+      if ((piiSecret == null || piiSecret.isEmpty())
+          && sources.stream().anyMatch(s -> s.piiAction() == Source.PiiAction.HASH))
+        throw new IllegalStateException("A PII secret is required when any source hashes");
       if (maxMessageBytes <= 0 || maxRequestBytes <= 0 || sinkTimeout.toMillis() <= 0)
         throw new IllegalStateException("Size limits and the sink timeout must be positive");
       return new OaeReceiver(this);

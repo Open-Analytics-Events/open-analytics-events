@@ -48,6 +48,7 @@ class DeliveryAndBoundaryTest {
                 new Source("web-main", "secret", Set.of(), Source.UnplannedMode.QUARANTINE, false))
             .deadLetterSink(events -> CompletableFuture.failedFuture(new RuntimeException("no")))
             .partitionSecret("test-secret")
+            .piiSecret("test-pii-secret")
             .build();
     assertEquals(503, postDirect(receiver).status());
     assertEquals(0, sink.events().size());
@@ -128,7 +129,8 @@ class DeliveryAndBoundaryTest {
     var builder =
         OaeReceiver.builder(Registry.load(root.resolve("registry")), sink)
             .source(new Source("web-main", "secret", Set.of(), mode, false))
-            .partitionSecret("test-secret");
+            .partitionSecret("test-secret")
+            .piiSecret("test-pii-secret");
     if (dlq != null) builder.deadLetterSink(dlq);
     return builder.build();
   }

@@ -386,3 +386,81 @@ describe("identifier traits repeated in context.traits", () => {
     }
   });
 });
+
+interface SharedPrivacyCase {
+  id: string;
+  piiAction: PiiAction;
+  unplannedMode: "allow" | "reject" | "quarantine";
+  path: string;
+  body: Record<string, unknown>;
+  expect: {
+    status: number;
+    consentDropped: number;
+    events: Record<string, unknown>[];
+    deadLetters: Record<string, unknown>[];
+  };
+}
+
+function stripTime(event: unknown): Record<string, unknown> {
+  const copy = JSON.parse(JSON.stringify(event)) as Record<string, unknown>;
+  delete copy.time;
+  if (copy.data && typeof copy.data === "object") {
+    delete (copy.data as Record<string, unknown>).receivedAt;
+  }
+  return copy;
+}
+
+describe("shared privacy fixtures", () => {
+  it("produce the expected CloudEvents for hash, drop, allow, consent, and DLQ", async () => {
+    const fixtureDir = join(REPO_ROOT, "server/fixtures/privacy");
+    const fixture = JSON.parse(readFileSync(join(fixtureDir, "cases.json"), "utf8")) as {
+      config: {
+        sourceId: string;
+        writeKey: string;
+        partitionSecret: string;
+        piiSecret: string;
+      };
+      cases: SharedPrivacyCase[];
+    };
+    const registry = loadRegistry(join(fixtureDir, "registry"));
+    const auth = `Basic ${Buffer.from(`${fixture.config.writeKey}:`, "utf8").toString("base64")}`;
+
+    for (const testCase of fixture.cases) {
+      const events: unknown[] = [];
+      const deadLetters: unknown[] = [];
+      const app = createCollectorApp({
+        registry,
+        sources: [
+          {
+            id: fixture.config.sourceId,
+            writeKey: fixture.config.writeKey,
+            allowedOrigins: [],
+            unplannedMode: testCase.unplannedMode,
+            piiAction: testCase.piiAction,
+            keepIp: false,
+            dlqOnReject: false,
+          },
+        ],
+        sinks: [capturingSink("main", events), capturingSink("dlq", deadLetters, true)],
+        partitionSecret: fixture.config.partitionSecret,
+        piiSecret: fixture.config.piiSecret,
+      });
+      try {
+        const res = await send(app, {
+          method: "POST",
+          url: testCase.path,
+          headers: { authorization: auth, "content-type": "application/json" },
+          payload: JSON.stringify(testCase.body),
+        });
+        expect(res.statusCode, testCase.id).toBe(testCase.expect.status);
+        expect(app.stats.consentDropped, testCase.id).toBe(testCase.expect.consentDropped);
+        expect(events.map(stripTime), `${testCase.id} events`).toEqual(testCase.expect.events);
+        expect(deadLetters.map(stripTime), `${testCase.id} deadLetters`).toEqual(
+          testCase.expect.deadLetters,
+        );
+      } finally {
+        await app.close();
+      }
+    }
+  });
+});

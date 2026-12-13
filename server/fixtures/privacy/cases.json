@@ -1,0 +1,672 @@
+{
+  "config": {
+    "sourceId": "web-main",
+    "writeKey": "wk_privacy_parity",
+    "partitionSecret": "parity-partition-secret",
+    "piiSecret": "parity-pii-secret"
+  },
+  "cases": [
+    {
+      "id": "track-direct-hash",
+      "piiAction": "hash",
+      "unplannedMode": "reject",
+      "path": "/v1/track",
+      "body": {
+        "type": "track",
+        "messageId": "01950000-0000-7000-8000-000000000001",
+        "userId": "u1",
+        "event": "Order Completed",
+        "properties": {
+          "order_id": "o_1",
+          "revenue": 10,
+          "currency": "EUR",
+          "item_count": 1,
+          "contact": "person@example.test"
+        },
+        "context": {
+          "traits": {
+            "email": "user@example.test",
+            "plan": "pro"
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [
+          {
+            "specversion": "1.0",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "source": "urn:oae:web-main",
+            "type": "io.openanalyticsevents.track.order_completed.v2",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/events/track/order_completed/2.0.0.json",
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb",
+            "eventname": "Order Completed",
+            "data": {
+              "userId": "u1",
+              "event": "Order Completed",
+              "properties": {
+                "order_id": "o_1",
+                "revenue": 10,
+                "currency": "EUR",
+                "item_count": 1,
+                "contact": "13d2f6ad1337d831b1062f1a2fa1cf91641bc257883b7cd08ba938ea16575180"
+              },
+              "context": {
+                "traits": {
+                  "email": "1893669629623a09ab630d31728b6020cf2b7ad08bf3ad431d040ea9d4335c82",
+                  "plan": "pro"
+                }
+              }
+            }
+          }
+        ],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "track-direct-drop",
+      "piiAction": "drop",
+      "unplannedMode": "reject",
+      "path": "/v1/track",
+      "body": {
+        "type": "track",
+        "messageId": "01950000-0000-7000-8000-000000000002",
+        "userId": "u1",
+        "event": "Order Completed",
+        "properties": {
+          "order_id": "o_1",
+          "revenue": 10,
+          "currency": "EUR",
+          "item_count": 1,
+          "contact": "person@example.test"
+        },
+        "context": {
+          "traits": {
+            "email": "user@example.test",
+            "plan": "pro"
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [
+          {
+            "specversion": "1.0",
+            "id": "01950000-0000-7000-8000-000000000002",
+            "source": "urn:oae:web-main",
+            "type": "io.openanalyticsevents.track.order_completed.v2",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/events/track/order_completed/2.0.0.json",
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb",
+            "eventname": "Order Completed",
+            "data": {
+              "userId": "u1",
+              "event": "Order Completed",
+              "properties": {
+                "order_id": "o_1",
+                "revenue": 10,
+                "currency": "EUR",
+                "item_count": 1
+              },
+              "context": {
+                "traits": {
+                  "plan": "pro"
+                }
+              }
+            }
+          }
+        ],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "track-direct-allow",
+      "piiAction": "allow",
+      "unplannedMode": "reject",
+      "path": "/v1/track",
+      "body": {
+        "type": "track",
+        "messageId": "01950000-0000-7000-8000-000000000003",
+        "userId": "u1",
+        "event": "Order Completed",
+        "properties": {
+          "order_id": "o_1",
+          "revenue": 10,
+          "currency": "EUR",
+          "item_count": 1,
+          "contact": "person@example.test"
+        },
+        "context": {
+          "traits": {
+            "email": "user@example.test",
+            "plan": "pro"
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [
+          {
+            "specversion": "1.0",
+            "id": "01950000-0000-7000-8000-000000000003",
+            "source": "urn:oae:web-main",
+            "type": "io.openanalyticsevents.track.order_completed.v2",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/events/track/order_completed/2.0.0.json",
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb",
+            "eventname": "Order Completed",
+            "data": {
+              "userId": "u1",
+              "event": "Order Completed",
+              "properties": {
+                "order_id": "o_1",
+                "revenue": 10,
+                "currency": "EUR",
+                "item_count": 1,
+                "contact": "person@example.test"
+              },
+              "context": {
+                "traits": {
+                  "email": "user@example.test",
+                  "plan": "pro"
+                }
+              }
+            }
+          }
+        ],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "identify-traits-hash",
+      "piiAction": "hash",
+      "unplannedMode": "reject",
+      "path": "/v1/identify",
+      "body": {
+        "type": "identify",
+        "messageId": "01950000-0000-7000-8000-000000000004",
+        "userId": "u1",
+        "traits": {
+          "email": "user@example.test",
+          "name": "Ada Lovelace",
+          "phone": "+15550100",
+          "address": {
+            "city": "London"
+          },
+          "plan": "pro"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [
+          {
+            "specversion": "1.0",
+            "id": "01950000-0000-7000-8000-000000000004",
+            "source": "urn:oae:web-main",
+            "type": "io.openanalyticsevents.identify.v1",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/core/identify/1.0.0.json",
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb",
+            "data": {
+              "userId": "u1",
+              "traits": {
+                "email": "1893669629623a09ab630d31728b6020cf2b7ad08bf3ad431d040ea9d4335c82",
+                "name": "b29c03091778fcb6c96282d32995d2f81711e13eaee314d65b95d2b5c07932a7",
+                "phone": "caff6f94eb0cb995940c8f8bf4d3261ed1de0a843f06614eab4ee077fc746d21",
+                "plan": "pro"
+              }
+            }
+          }
+        ],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "identify-traits-drop",
+      "piiAction": "drop",
+      "unplannedMode": "reject",
+      "path": "/v1/identify",
+      "body": {
+        "type": "identify",
+        "messageId": "01950000-0000-7000-8000-000000000005",
+        "userId": "u1",
+        "traits": {
+          "email": "user@example.test",
+          "name": "Ada Lovelace",
+          "plan": "pro"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [
+          {
+            "specversion": "1.0",
+            "id": "01950000-0000-7000-8000-000000000005",
+            "source": "urn:oae:web-main",
+            "type": "io.openanalyticsevents.identify.v1",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/core/identify/1.0.0.json",
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb",
+            "data": {
+              "userId": "u1",
+              "traits": {
+                "plan": "pro"
+              }
+            }
+          }
+        ],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "identify-traits-allow",
+      "piiAction": "allow",
+      "unplannedMode": "reject",
+      "path": "/v1/identify",
+      "body": {
+        "type": "identify",
+        "messageId": "01950000-0000-7000-8000-000000000006",
+        "userId": "u1",
+        "traits": {
+          "email": "user@example.test",
+          "name": "Ada Lovelace",
+          "plan": "pro"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [
+          {
+            "specversion": "1.0",
+            "id": "01950000-0000-7000-8000-000000000006",
+            "source": "urn:oae:web-main",
+            "type": "io.openanalyticsevents.identify.v1",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/core/identify/1.0.0.json",
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb",
+            "data": {
+              "userId": "u1",
+              "traits": {
+                "email": "user@example.test",
+                "name": "Ada Lovelace",
+                "plan": "pro"
+              }
+            }
+          }
+        ],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "consent-granted-hash",
+      "piiAction": "hash",
+      "unplannedMode": "reject",
+      "path": "/v1/track",
+      "body": {
+        "type": "track",
+        "messageId": "01950000-0000-7000-8000-000000000007",
+        "userId": "u1",
+        "event": "Marketing Clicked",
+        "properties": {
+          "campaign": "spring",
+          "contact": "person@example.test"
+        },
+        "context": {
+          "consent": {
+            "marketing": true
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [
+          {
+            "specversion": "1.0",
+            "id": "01950000-0000-7000-8000-000000000007",
+            "source": "urn:oae:web-main",
+            "type": "io.openanalyticsevents.track.marketing_clicked.v1",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/events/track/marketing_clicked/1.0.0.json",
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb",
+            "eventname": "Marketing Clicked",
+            "data": {
+              "userId": "u1",
+              "event": "Marketing Clicked",
+              "properties": {
+                "campaign": "spring",
+                "contact": "13d2f6ad1337d831b1062f1a2fa1cf91641bc257883b7cd08ba938ea16575180"
+              },
+              "context": {
+                "consent": {
+                  "marketing": true
+                }
+              }
+            }
+          }
+        ],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "consent-missing-dropped",
+      "piiAction": "hash",
+      "unplannedMode": "quarantine",
+      "path": "/v1/track",
+      "body": {
+        "type": "track",
+        "messageId": "01950000-0000-7000-8000-000000000008",
+        "userId": "u1",
+        "event": "Marketing Clicked",
+        "properties": {
+          "campaign": "spring",
+          "contact": "person@example.test"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 1,
+        "consentCategory": "marketing",
+        "events": [],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "consent-false-dropped",
+      "piiAction": "allow",
+      "unplannedMode": "quarantine",
+      "path": "/v1/track",
+      "body": {
+        "type": "track",
+        "messageId": "01950000-0000-7000-8000-000000000009",
+        "userId": "u1",
+        "event": "Marketing Clicked",
+        "properties": {
+          "campaign": "spring"
+        },
+        "context": {
+          "consent": {
+            "marketing": false
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 1,
+        "consentCategory": "marketing",
+        "events": [],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "quarantined-pii-hash",
+      "piiAction": "hash",
+      "unplannedMode": "quarantine",
+      "path": "/v1/track",
+      "body": {
+        "type": "track",
+        "messageId": "01950000-0000-7000-8000-00000000000a",
+        "userId": "u1",
+        "event": "Unplanned Thing",
+        "context": {
+          "traits": {
+            "email": "user@example.test",
+            "plan": "pro"
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [],
+        "deadLetters": [
+          {
+            "specversion": "1.0",
+            "id": "01950000-0000-7000-8000-00000000000a",
+            "source": "urn:oae:web-main",
+            "type": "io.openanalyticsevents.track.unplanned.v1",
+            "datacontenttype": "application/json",
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb",
+            "eventname": "Unplanned Thing",
+            "dlqreason": "unplanned_event",
+            "data": {
+              "userId": "u1",
+              "event": "Unplanned Thing",
+              "context": {
+                "traits": {
+                  "email": "1893669629623a09ab630d31728b6020cf2b7ad08bf3ad431d040ea9d4335c82",
+                  "plan": "pro"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quarantined-pii-drop",
+      "piiAction": "drop",
+      "unplannedMode": "quarantine",
+      "path": "/v1/track",
+      "body": {
+        "type": "track",
+        "messageId": "01950000-0000-7000-8000-00000000000b",
+        "userId": "u1",
+        "event": "Unplanned Thing",
+        "context": {
+          "traits": {
+            "email": "user@example.test",
+            "plan": "pro"
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [],
+        "deadLetters": [
+          {
+            "specversion": "1.0",
+            "id": "01950000-0000-7000-8000-00000000000b",
+            "source": "urn:oae:web-main",
+            "type": "io.openanalyticsevents.track.unplanned.v1",
+            "datacontenttype": "application/json",
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb",
+            "eventname": "Unplanned Thing",
+            "dlqreason": "unplanned_event",
+            "data": {
+              "userId": "u1",
+              "event": "Unplanned Thing",
+              "context": {
+                "traits": {
+                  "plan": "pro"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch-consent-and-shared-context",
+      "piiAction": "hash",
+      "path": "/v1/batch",
+      "body": {
+        "context": {
+          "traits": {
+            "email": "user@example.test",
+            "plan": "pro"
+          }
+        },
+        "batch": [
+          {
+            "type": "track",
+            "messageId": "01950000-0000-7000-8000-000000000010",
+            "userId": "u1",
+            "event": "Marketing Clicked",
+            "properties": {
+              "campaign": "spring",
+              "contact": "person@example.test"
+            }
+          },
+          {
+            "type": "track",
+            "messageId": "01950000-0000-7000-8000-000000000011",
+            "userId": "u1",
+            "event": "Marketing Clicked",
+            "properties": {
+              "campaign": "spring",
+              "contact": "person@example.test"
+            },
+            "context": {
+              "consent": {
+                "marketing": true
+              }
+            }
+          },
+          {
+            "type": "page",
+            "messageId": "01950000-0000-7000-8000-000000000012",
+            "userId": "u1"
+          }
+        ]
+      },
+      "unplannedMode": "reject",
+      "expect": {
+        "status": 200,
+        "consentDropped": 1,
+        "events": [
+          {
+            "id": "01950000-0000-7000-8000-000000000011",
+            "type": "io.openanalyticsevents.track.marketing_clicked.v1",
+            "source": "urn:oae:web-main",
+            "specversion": "1.0",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/events/track/marketing_clicked/1.0.0.json",
+            "data": {
+              "userId": "u1",
+              "event": "Marketing Clicked",
+              "properties": {
+                "campaign": "spring",
+                "contact": "13d2f6ad1337d831b1062f1a2fa1cf91641bc257883b7cd08ba938ea16575180"
+              },
+              "context": {
+                "consent": {
+                  "marketing": true
+                },
+                "traits": {
+                  "email": "1893669629623a09ab630d31728b6020cf2b7ad08bf3ad431d040ea9d4335c82",
+                  "plan": "pro"
+                }
+              }
+            },
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb",
+            "eventname": "Marketing Clicked"
+          },
+          {
+            "id": "01950000-0000-7000-8000-000000000012",
+            "type": "io.openanalyticsevents.page.v1",
+            "source": "urn:oae:web-main",
+            "specversion": "1.0",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/core/page/1.0.0.json",
+            "data": {
+              "userId": "u1",
+              "context": {
+                "traits": {
+                  "email": "1893669629623a09ab630d31728b6020cf2b7ad08bf3ad431d040ea9d4335c82",
+                  "plan": "pro"
+                }
+              }
+            },
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb"
+          }
+        ],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "context-traits-not-an-object-drop",
+      "piiAction": "drop",
+      "path": "/v1/page",
+      "body": {
+        "type": "page",
+        "messageId": "01950000-0000-7000-8000-000000000013",
+        "userId": "u1",
+        "context": {
+          "traits": "person@example.test"
+        }
+      },
+      "unplannedMode": "reject",
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [
+          {
+            "id": "01950000-0000-7000-8000-000000000013",
+            "type": "io.openanalyticsevents.page.v1",
+            "source": "urn:oae:web-main",
+            "specversion": "1.0",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/core/page/1.0.0.json",
+            "data": {
+              "userId": "u1",
+              "context": {}
+            },
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb"
+          }
+        ],
+        "deadLetters": []
+      }
+    },
+    {
+      "id": "identify-non-ascii-and-non-string-hash",
+      "piiAction": "hash",
+      "path": "/v1/identify",
+      "body": {
+        "type": "identify",
+        "messageId": "01950000-0000-7000-8000-000000000014",
+        "userId": "u1",
+        "traits": {
+          "email": "zoë@example.test",
+          "name": "李雷 🚀",
+          "id": 42,
+          "username": null,
+          "age": 7
+        }
+      },
+      "unplannedMode": "reject",
+      "expect": {
+        "status": 200,
+        "consentDropped": 0,
+        "events": [
+          {
+            "id": "01950000-0000-7000-8000-000000000014",
+            "type": "io.openanalyticsevents.identify.v1",
+            "source": "urn:oae:web-main",
+            "specversion": "1.0",
+            "datacontenttype": "application/json",
+            "dataschema": "https://schemas.openanalyticsevents.io/oae/core/identify/1.0.0.json",
+            "data": {
+              "userId": "u1",
+              "traits": {
+                "email": "3add6dd74093ceeebae110eb18a8e01998151c71c7000ffe9a2d84eb3c2b896e",
+                "name": "a0c7040434d80622029ea59d4c17c9764c41cdac14df1704630fb59dd2a9f0fb",
+                "age": 7
+              }
+            },
+            "partitionkey": "2aa74756d31f211b5265394cd7fbc8fb"
+          }
+        ],
+        "deadLetters": []
+      }
+    }
+  ]
+}

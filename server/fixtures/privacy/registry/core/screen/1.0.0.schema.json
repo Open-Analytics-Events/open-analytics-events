@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.openanalyticsevents.io/oae/core/screen/1.0.0.json",
+  "title": "OAE screen event data (core 1.0.0)",
+  "description": "CloudEvents `data` payload for a screen call (CE-data).",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "type": "string",
+      "x-oae-rule": "M-identity-ids",
+      "minLength": 1
+    },
+    "anonymousId": {
+      "type": "string",
+      "x-oae-rule": "M-identity-ids",
+      "minLength": 1
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "x-oae-rule": "M-session-id",
+          "minLength": 1,
+          "description": "Opaque id grouping the calls of one visit; never derived from a user identifier."
+        },
+        "consent": {
+          "type": "object",
+          "x-oae-rule": "M-consent",
+          "description": "Consent category name to true or false.",
+          "additionalProperties": {
+            "type": "boolean",
+            "x-oae-rule": "M-consent"
+          }
+        },
+        "ip": {
+          "type": "string",
+          "x-oae-rule": "M-context-ip",
+          "description": "Caller's IP address, present only when the source enables IP retention."
+        },
+        "oae": {
+          "type": "object",
+          "x-oae-rule": "M-oae-context",
+          "properties": {
+            "specVersion": {
+              "type": "string",
+              "x-oae-rule": "M-spec-version",
+              "const": "1.0",
+              "description": "Format revision this message follows."
+            }
+          },
+          "description": "Keys OAE reserves. Today only specVersion.",
+          "additionalProperties": false
+        },
+        "traceparent": false,
+        "tracestate": false
+      },
+      "additionalProperties": true
+    },
+    "integrations": {
+      "type": "object",
+      "x-oae-rule": "M-integrations M-object-fields"
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "properties": {
+      "type": "object",
+      "x-oae-rule": "M-object-fields"
+    },
+    "originalTimestamp": {
+      "type": "string",
+      "x-oae-rule": "CE-data",
+      "format": "date-time"
+    },
+    "sentAt": {
+      "type": "string",
+      "x-oae-rule": "B-instants",
+      "format": "date-time"
+    },
+    "receivedAt": {
+      "type": "string",
+      "x-oae-rule": "CE-data",
+      "format": "date-time"
+    },
+    "messageId": false,
+    "type": false,
+    "timestamp": false,
+    "writeKey": false
+  },
+  "required": ["receivedAt"],
+  "anyOf": [
+    {
+      "properties": {
+        "userId": true
+      },
+      "required": ["userId"],
+      "x-oae-rule": "M-identity-least-one"
+    },
+    {
+      "properties": {
+        "anonymousId": true
+      },
+      "required": ["anonymousId"],
+      "x-oae-rule": "M-identity-least-one"
+    }
+  ],
+  "additionalProperties": true
+}

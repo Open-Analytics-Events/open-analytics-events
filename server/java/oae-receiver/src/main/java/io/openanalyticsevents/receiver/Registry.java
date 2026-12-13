@@ -109,7 +109,8 @@ public final class Registry {
                 String.valueOf(version.get("status")),
                 sunset(version.get("sunset")),
                 compile(factory, schema),
-                uri);
+                uri,
+                privacyPolicy(schema));
         registry.tracks.computeIfAbsent(slug, ignored -> new ArrayList<>()).add(item);
       }
     }
@@ -183,10 +184,39 @@ public final class Registry {
     return 0;
   }
 
+  private static PrivacyPolicy privacyPolicy(JsonNode schema) {
+    JsonNode consentNode = schema.get("x-oae-consent");
+    List<String> consentCategories =
+        consentNode != null && consentNode.isString() ? List.of(consentNode.asString()) : List.of();
+    List<String> directProperties = new ArrayList<>();
+    JsonNode props = schema.path("properties").path("properties").path("properties");
+    if (props.isObject()) {
+      props
+          .properties()
+          .forEach(entry -> {
+            JsonNode def = entry.getValue();
+            if (def.isObject() && "direct".equals(def.path("x-oae-pii").asString(""))) {
+              directProperties.add(entry.getKey());
+            }
+          });
+    }
+    return new PrivacyPolicy(consentCategories, List.copyOf(directProperties));
+  }
+
   record Entry(Schema schema, String uri) {}
 
+  record PrivacyPolicy(List<String> consentCategories, List<String> directProperties) {
+    static final PrivacyPolicy NONE = new PrivacyPolicy(List.of(), List.of());
+  }
+
   record Version(
-      int major, String number, String status, LocalDate sunset, Schema schema, String uri) {}
+      int major,
+      String number,
+      String status,
+      LocalDate sunset,
+      Schema schema,
+      String uri,
+      PrivacyPolicy privacy) {}
 
   record Result(boolean valid, boolean matched, Version version, List<Error> errors) {}
 }

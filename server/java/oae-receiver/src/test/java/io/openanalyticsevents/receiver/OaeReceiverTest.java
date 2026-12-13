@@ -32,6 +32,7 @@ class OaeReceiverTest {
                     Source.UnplannedMode.ALLOW,
                     false))
             .partitionSecret("test-secret")
+            .piiSecret("test-pii-secret")
             .build();
   }
 
@@ -98,6 +99,7 @@ class OaeReceiverTest {
             .source(new Source("web-main", "secret", Set.of(), Source.UnplannedMode.ALLOW, false))
             .maxMessageBytes(4)
             .partitionSecret("test-secret")
+            .piiSecret("test-pii-secret")
             .build();
     assertEquals(
         413,
@@ -134,6 +136,7 @@ class OaeReceiverTest {
                 events -> CompletableFuture.failedFuture(new RuntimeException("no")))
             .source(new Source("web-main", "secret", Set.of(), Source.UnplannedMode.ALLOW, false))
             .partitionSecret("test-secret")
+            .piiSecret("test-pii-secret")
             .build();
     var response =
         failing
@@ -155,6 +158,7 @@ class OaeReceiverTest {
         OaeReceiver.builder(receiverRegistry(), events -> new CompletableFuture<>())
             .source(new Source("web-main", "secret", Set.of(), Source.UnplannedMode.ALLOW, false))
             .partitionSecret("test-secret")
+            .piiSecret("test-pii-secret")
             .sinkTimeout(Duration.ofMillis(10))
             .build();
     assertEquals(

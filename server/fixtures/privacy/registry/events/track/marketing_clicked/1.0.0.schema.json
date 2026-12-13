@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.openanalyticsevents.io/oae/events/track/marketing_clicked/1.0.0.json",
+  "title": "Marketing Clicked",
+  "type": "object",
+  "x-oae-consent": "marketing",
+  "allOf": [
+    {
+      "$ref": "https://schemas.openanalyticsevents.io/oae/core/track/1.0.0.json"
+    }
+  ],
+  "properties": {
+    "properties": {
+      "type": "object",
+      "required": ["campaign"],
+      "properties": {
+        "campaign": { "type": "string", "x-oae-pii": "none" },
+        "contact": { "type": "string", "x-oae-pii": "direct" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
