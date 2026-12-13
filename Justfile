@@ -157,7 +157,7 @@ release version:
     echo "Pushing main and $tag to origin publishes $version to npm and Maven Central. This cannot be undone."
     read -r -p "Type $tag to continue: " answer
     [ "$answer" = "$tag" ] || stop "cancelled"
-    git tag "$tag"
+    git tag -m "$tag" "$tag"
     git push --atomic origin main "refs/tags/$tag" || { git tag -d "$tag"; stop "push failed"; }
 
 # Every published artifact carries one version.
