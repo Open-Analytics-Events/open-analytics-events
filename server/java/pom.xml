@@ -26,7 +26,7 @@
     <connection>scm:git:https://github.com/Open-Analytics-Events/open-analytics-events.git</connection>
     <developerConnection>scm:git:ssh://git@github.com/Open-Analytics-Events/open-analytics-events.git</developerConnection>
   </scm>
-  <modules><module>oae-io</module><module>oae-receiver</module></modules>
+  <modules><module>oae-io</module><module>oae-receiver</module><module>oae-io-duckdb</module></modules>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.build.outputTimestamp>2026-12-12T00:00:00Z</project.build.outputTimestamp>

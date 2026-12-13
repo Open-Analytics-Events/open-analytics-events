@@ -13,7 +13,15 @@ const M2 = join(WORK, "m2");
 const CONSUMER = join(WORK, "consumer");
 
 const PARENTS = ["oae-client-parent", "oae-server-parent"];
-const JARS = ["oae-proto", "oae-model", "oae-client-core", "oae-client", "oae-io", "oae-receiver"];
+const JARS = [
+  "oae-proto",
+  "oae-model",
+  "oae-client-core",
+  "oae-client",
+  "oae-io",
+  "oae-receiver",
+  "oae-io-duckdb",
+];
 
 function run(cmd, args, cwd) {
   execFileSync(cmd, args, { cwd, stdio: "inherit" });
@@ -95,6 +103,11 @@ const consumerPom = `<?xml version="1.0" encoding="UTF-8"?>
       <artifactId>oae-receiver</artifactId>
       <version>${VERSION}</version>
     </dependency>
+    <dependency>
+      <groupId>io.openanalyticsevents</groupId>
+      <artifactId>oae-io-duckdb</artifactId>
+      <version>${VERSION}</version>
+    </dependency>
   </dependencies>
 </project>
 `;
@@ -104,7 +117,7 @@ const consumerMain = `package example;
 
 import com.sun.net.httpserver.HttpServer;
 import io.openanalyticsevents.client.OaeClient;
-import io.openanalyticsevents.io.InMemorySink;
+import io.openanalyticsevents.io.duckdb.DuckDbSink;
 import io.openanalyticsevents.model.Track;
 import io.openanalyticsevents.receiver.OaeReceiver;
 import io.openanalyticsevents.receiver.ReceiverRequest;
@@ -113,12 +126,13 @@ import io.openanalyticsevents.receiver.Source;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.file.Path;
+import java.sql.DriverManager;
 import java.util.HashMap;
 import java.util.Set;
 
 public final class Main {
   public static void main(String[] args) throws Exception {
-    var sink = new InMemorySink();
+    var sink = DuckDbSink.builder(Path.of(args[1])).build();
     var receiver =
         OaeReceiver.builder(Registry.load(Path.of(args[0])), sink)
             .source(new Source("app", "wk_pack_test", Set.of(), Source.UnplannedMode.ALLOW, false))
@@ -156,8 +170,16 @@ public final class Main {
     } finally {
       server.stop(0);
     }
-    if (sink.events().size() != 1) throw new AssertionError("expected 1 event in the sink");
-    System.out.println("Consumer verified: the sink took " + sink.events().get(0).type());
+    sink.close();
+    try (var connection = DriverManager.getConnection("jdbc:duckdb:" + Path.of(args[1]).toAbsolutePath());
+        var statement = connection.createStatement();
+        var row = statement.executeQuery("SELECT count(*), min(eventname) FROM events_deduplicated")) {
+      row.next();
+      if (row.getLong(1) != 1 || !row.getString(2).equals("Pack Java Event")) {
+        throw new AssertionError("expected one stored track event, got " + row.getLong(1));
+      }
+      System.out.println("Consumer verified: the receiver stored " + row.getString(2));
+    }
   }
 }
 `;
@@ -179,4 +201,14 @@ run(
   CONSUMER,
 );
 const classpath = [join(CONSUMER, "target", "classes"), readFileSync(classpathFile, "utf8")];
-run("java", ["-cp", classpath.join(delimiter), "example.Main", join(REPO, "registry")], CONSUMER);
+run(
+  "java",
+  [
+    "-cp",
+    classpath.join(delimiter),
+    "example.Main",
+    join(REPO, "registry"),
+    join(WORK, "consumer-events.duckdb"),
+  ],
+  CONSUMER,
+);

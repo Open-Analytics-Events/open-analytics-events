@@ -69,9 +69,14 @@ class DeliveryAndBoundaryTest {
               .filter(p -> p.toString().contains("/src/main/") && p.toString().endsWith(".java"))
               .toList()) {
         String source = Files.readString(file);
+        // The DuckDB sink is the one module that stores events.
+        String storage =
+            file.startsWith(server.resolve("oae-io-duckdb")) ? "" : "|java\\.sql|org\\.duckdb";
         assertFalse(
             source.matches(
-                "(?s).*import\\s+(com\\.sun\\.net\\.httpserver|jakarta\\.servlet|org\\.springframework|java\\.sql|org\\.duckdb).*"),
+                "(?s).*import\\s+(com\\.sun\\.net\\.httpserver|jakarta\\.servlet|org\\.springframework"
+                    + storage
+                    + ").*"),
             file.toString());
         if (file.startsWith(server.resolve("oae-io")))
           assertFalse(source.contains("io.openanalyticsevents.receiver"));

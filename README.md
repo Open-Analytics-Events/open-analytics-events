@@ -107,11 +107,34 @@ accepted `messages`, and `close()` for test teardown. Pass `faults` to inject HT
 network failure before accepting a request. The package [README](clients/typescript/packages/testkit/README.md)
 has a complete setup example.
 
+## Store receiver events in DuckDB
+
+Add `io.openanalyticsevents:oae-io-duckdb` with the receiver and pass its sink to the builder:
+
+```java
+try (var sink = DuckDbSink.builder(Path.of("events.duckdb")).build()) {
+  var receiver = OaeReceiver.builder(Registry.load(Path.of("registry")), sink)
+      .source(source)
+      .partitionSecret(partitionSecret)
+      .piiSecret(piiSecret)
+      .build();
+  // Pass requests to receiver.handle(...).
+}
+```
+
+The `events` table has one column per envelope field and JSON `data` and `extensions` columns.
+Query `events_deduplicated` to keep one row per `(source, id)`. One process may write to and query
+the file at a time. Acceptance means buffered: `accept` completes before the event is durable, so a
+crash can lose events awaiting the next flush. The sink flushes every second or 1,000 events and on
+`close()`; `flushInterval`, `flushCount`, and the 10,000-event `bufferCapacity` are configurable. A
+full buffer fails the request, and a failed database flush is retried without discarding its events.
+`close()` writes what is buffered; if that keeps failing it throws, naming how many events are lost.
+
 ## Releasing
 
 Published packages share one version across npm (`@openanalyticsevents/spec`, `model`, `core`,
 `browser`, `node`, `testkit`) and Maven Central (`io.openanalyticsevents:oae-proto`, `oae-model`,
-`oae-client-core`, `oae-client`, `oae-io`, `oae-receiver`, with their parent POMs).
+`oae-client-core`, `oae-client`, `oae-io`, `oae-receiver`, `oae-io-duckdb`, with their parent POMs).
 `just release-version` fails when a manifest, a POM or a client's library version differs.
 
 1. Run the local dry run. It builds the packages, installs them outside the workspace and uses them,
