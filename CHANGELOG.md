@@ -4,6 +4,7 @@ One line per completed plan step, newest first. Format: `- YYYY-MM-DD — PLAN-N
 
 ## Unreleased
 
+- 2026-12-13 — PLAN-18 step 4: added `just release <version>`, which checks the version and the tree, runs `just verify` and the dry run, and after confirmation tags and pushes.
 - 2026-12-13 — PLAN-18 review fixes: packages carry `LICENSE` and no source maps or hidden files; the browser and Node clients report library version 0.1.0; `just release-version` (in `verify`) holds all versions together; the npm and Java consumer checks now really run and use the packages; the release workflow has a secret-free verify job as dry run and gate, publishes only from a tag, and uses current actions and Maven plugins.
 - 2026-12-13 — PLAN-18 steps 2-4: added TypeScript build configs (`tsconfig.build.json`) and npm publish metadata/exports for `spec`, `model`, `core`, `browser`, `node`, `testkit` (bundling `spec/schemas` and `spec/tck` in `spec`), `just pack-npm`; unified Java version `0.1.0`, Maven Central metadata and `release` profile (sources, Javadoc, GPG, Central publishing), `just pack-java`; added `.github/workflows/release.yml`, `just release-dry-run`, and release procedure in `README.md`.
 - 2026-12-13 — PLAN-20 review fixes: the Java receiver hashes an unpaired surrogate as the collector does (U+FFFD, for `pii_action` and the partition key); shared fixtures also cover a batch with shared context, `context.traits` that is not an object, and non-ASCII and non-string identifiers; the log test now requires the failing sink to be reached.

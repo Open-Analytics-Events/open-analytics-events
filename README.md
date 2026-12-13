@@ -126,10 +126,11 @@ Published packages share one version across npm (`@openanalyticsevents/spec`, `m
    mise x -- just secrets-push
    mise x -- just secrets-check
    ```
-3. Run `just verify`, then tag the version and push the tag:
+3. Release from a clean `main`:
    ```sh
-   git tag v0.1.0 && git push origin v0.1.0
+   mise x -- just release 0.1.0
    ```
+   It runs `just verify` and the dry run, asks for the tag name, then tags and pushes `main` with the tag.
 
 `.github/workflows/release.yml` repeats the dry run for the tag and only then publishes to both
 registries. It does not run `just verify`. A manual run of the workflow is a dry run by default.

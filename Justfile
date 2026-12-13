@@ -136,6 +136,30 @@ pack-java:
 # Local dry run of the release (packs npm + Java into work/ without signing or uploading).
 release-dry-run: release-version pack-npm pack-java
 
+# Release: check, tag and push; CI then publishes. Run `secrets-push` once before the first one.
+release version:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    version={{quote(version)}}
+    tag="v$version"
+    stop() { echo "release: $1" >&2; exit 1; }
+    node scripts/release-version.mjs "$version"
+    [ "$(git branch --show-current)" = main ] || stop "not on main"
+    [ -z "$(git status --porcelain)" ] || stop "uncommitted changes"
+    [ -z "$(git tag --list "$tag")" ] || stop "tag $tag already exists"
+    remote="$(git ls-remote --tags origin "refs/tags/$tag")"
+    [ -z "$remote" ] || stop "tag $tag is already on origin"
+    head="$(git rev-parse HEAD)"
+    just verify
+    just release-dry-run
+    [ "$(git rev-parse HEAD)" = "$head" ] && [ -z "$(git status --porcelain)" ] || stop "the tree changed during the checks"
+    echo
+    echo "Pushing main and $tag to origin publishes $version to npm and Maven Central. This cannot be undone."
+    read -r -p "Type $tag to continue: " answer
+    [ "$answer" = "$tag" ] || stop "cancelled"
+    git tag "$tag"
+    git push --atomic origin main "refs/tags/$tag" || { git tag -d "$tag"; stop "push failed"; }
+
 # Every published artifact carries one version.
 release-version:
     node scripts/release-version.mjs
