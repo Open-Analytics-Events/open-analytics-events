@@ -1,0 +1,103 @@
+name: Release
+
+# A version tag releases. A manual run is a dry run unless it is started on a tag with dry_run off.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and verify without uploading"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  # No secrets and no environment: this is the dry run, and the gate of a release.
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: "12.28.0"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          cache: "pnpm"
+          cache-dependency-path: clients/typescript/pnpm-lock.yaml
+      - uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "25"
+      - name: One version, the tag's
+        if: github.ref_type == 'tag'
+        run: node scripts/release-version.mjs "$GITHUB_REF_NAME"
+      - name: One version
+        if: github.ref_type != 'tag'
+        run: node scripts/release-version.mjs
+      - name: Install
+        working-directory: clients/typescript
+        run: pnpm install --frozen-lockfile
+      - name: Pack and try the npm packages
+        run: node scripts/pack-npm.mjs
+      - name: Build and try the Java artifacts
+        run: node scripts/pack-java.mjs
+
+  npm:
+    needs: verify
+    if: github.ref_type == 'tag' && (github.event_name == 'push' || !inputs.dry_run)
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: "12.28.0"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          registry-url: "https://registry.npmjs.org"
+      - name: Install and build
+        working-directory: clients/typescript
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      # Recursive publish goes in dependency order and skips versions already there, so a
+      # release that failed half way can be run again.
+      - name: Publish npm packages
+        working-directory: clients/typescript
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: pnpm -r publish --no-git-checks --access public --provenance
+
+  maven:
+    needs: verify
+    if: github.ref_type == 'tag' && (github.event_name == 'push' || !inputs.dry_run)
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "25"
+          server-id: central
+          server-username-env-var: MAVEN_CENTRAL_USERNAME
+          server-password-env-var: MAVEN_CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
+      - name: Deploy to Maven Central
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          (cd clients/java && ./mvnw -B -Prelease -Dcentral.skip=false clean deploy)
+          (cd server/java && ./mvnw -B -Prelease -Dcentral.skip=false clean deploy)

@@ -1,13 +1,15 @@
 // Access to the format documents and compiled ingest schemas.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import addFormats from "ajv-formats";
 import Ajv2020 from "ajv/dist/2020.js";
 import type { AnySchema, ErrorObject, ValidateFunction } from "ajv";
 
-export const REPO = join(dirname(fileURLToPath(import.meta.url)), "../../../../..");
-export const SPEC = join(REPO, "spec");
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const REPO = join(HERE, "../../../../..");
+const BUNDLED_SPEC = join(HERE, "spec");
+export const SPEC = existsSync(BUNDLED_SPEC) ? BUNDLED_SPEC : join(REPO, "spec");
 export const INGEST = join(SPEC, "schemas", "ingest");
 export const TCK = join(SPEC, "tck");
 export const MESSAGES = join(TCK, "messages");

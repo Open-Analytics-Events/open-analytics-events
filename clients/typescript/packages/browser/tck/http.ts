@@ -22,7 +22,8 @@ export async function withBrowser(
   let browser: Browser | undefined;
   let app: Server | undefined;
   try {
-    // The model is a dependency of the core: each package is compiled on its own.
+    // The model is a dependency of the core: each package is compiled on its own. The common root
+    // keeps their files apart under /js/<package>/src, unlike the flat layout they are published in.
     for (const dir of [
       browserPackage,
       join(browserPackage, "../core"),
@@ -30,7 +31,15 @@ export async function withBrowser(
     ]) {
       execFileSync(
         process.execPath,
-        [tsc, "-p", join(dir, "tsconfig.build.json"), "--outDir", build],
+        [
+          tsc,
+          "-p",
+          join(dir, "tsconfig.build.json"),
+          "--rootDir",
+          join(browserPackage, ".."),
+          "--outDir",
+          build,
+        ],
         { stdio: "inherit" },
       );
     }

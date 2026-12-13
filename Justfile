@@ -123,7 +123,24 @@ generate-check:
 registry-lint:
     node server/registry/src/cli.ts registry lint ./registry
 
+# --- Packaging ------------------------------------------------------------------------------------
+
+# Build, pack and smoke-test the published npm packages outside the workspace.
+pack-npm:
+    node scripts/pack-npm.mjs
+
+# Build, install into an empty local repo, and smoke-test the published Java artifacts.
+pack-java:
+    node scripts/pack-java.mjs
+
+# Local dry run of the release (packs npm + Java into work/ without signing or uploading).
+release-dry-run: release-version pack-npm pack-java
+
+# Every published artifact carries one version.
+release-version:
+    node scripts/release-version.mjs
+
 # --- The gate --------------------------------------------------------------------------------------
 
 # Everything: scripts, plans, links, formatting, TypeScript and Java.
-verify: test-scripts plans-check links-check fmt-check generate-check registry-lint ts java java-17 server-java tck examples
+verify: test-scripts release-version plans-check links-check fmt-check generate-check registry-lint ts java java-17 server-java tck examples

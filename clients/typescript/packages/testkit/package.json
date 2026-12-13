@@ -1,14 +1,39 @@
 {
   "name": "@openanalyticsevents/testkit",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Open-Analytics-Events/open-analytics-events.git",
+    "directory": "clients/typescript/packages/testkit"
+  },
+  "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
+  "bugs": {
+    "url": "https://github.com/Open-Analytics-Events/open-analytics-events/issues"
+  },
   "description": "A local HTTP endpoint and conformance tests for Open Analytics Events.",
+  "files": [
+    "dist"
+  ],
   "exports": "./src/index.ts",
   "bin": {
     "oae-testkit": "./src/cli.ts"
   },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "bin": {
+      "oae-testkit": "./dist/cli.js"
+    }
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "start": "node src/cli.ts",
     "typecheck": "tsc -p tsconfig.json"
   },

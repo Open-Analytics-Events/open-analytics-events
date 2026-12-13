@@ -106,3 +106,32 @@ For application tests, use `startTestEndpoint()` from the workspace package
 accepted `messages`, and `close()` for test teardown. Pass `faults` to inject HTTP responses or a
 network failure before accepting a request. The package [README](clients/typescript/packages/testkit/README.md)
 has a complete setup example.
+
+## Releasing
+
+Published packages share one version across npm (`@openanalyticsevents/spec`, `model`, `core`,
+`browser`, `node`, `testkit`) and Maven Central (`io.openanalyticsevents:oae-proto`, `oae-model`,
+`oae-client-core`, `oae-client`, `oae-io`, `oae-receiver`, with their parent POMs).
+`just release-version` fails when a manifest, a POM or a client's library version differs.
+
+1. Run the local dry run. It builds the packages, installs them outside the workspace and uses them,
+   without signing or uploading:
+   ```sh
+   mise x -- just release-dry-run
+   ```
+2. Put the secrets into the GitHub `release` environment (`MAVEN_CENTRAL_USERNAME`,
+   `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE` if the key has one, and
+   `NPM_TOKEN` for the first npm publish):
+   ```sh
+   mise x -- just secrets-push
+   mise x -- just secrets-check
+   ```
+3. Run `just verify`, then tag the version and push the tag:
+   ```sh
+   git tag v0.1.0 && git push origin v0.1.0
+   ```
+
+`.github/workflows/release.yml` repeats the dry run for the tag and only then publishes to both
+registries. It does not run `just verify`. A manual run of the workflow is a dry run by default.
+A published version cannot be replaced; a release that failed half way on npm can be run again, but a
+Maven Central deployment that was published cannot, so check which half failed first.

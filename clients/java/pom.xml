@@ -5,10 +5,32 @@
 
   <groupId>io.openanalyticsevents</groupId>
   <artifactId>oae-client-parent</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <packaging>pom</packaging>
   <name>OAE Java client</name>
   <description>Java libraries for Open Analytics Events (OAE)</description>
+  <url>https://github.com/Open-Analytics-Events/open-analytics-events</url>
+
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <name>Open Analytics Events Maintainers</name>
+      <organization>Open Analytics Events</organization>
+      <organizationUrl>https://github.com/Open-Analytics-Events</organizationUrl>
+    </developer>
+  </developers>
+
+  <scm>
+    <url>https://github.com/Open-Analytics-Events/open-analytics-events</url>
+    <connection>scm:git:https://github.com/Open-Analytics-Events/open-analytics-events.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/Open-Analytics-Events/open-analytics-events.git</developerConnection>
+  </scm>
 
   <modules>
     <module>oae-proto</module>
@@ -32,6 +54,12 @@
     <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
     <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
     <google-java-format.version>2.0.0</google-java-format.version>
+    <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+    <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+    <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
+    <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
+    <gpg.skip>false</gpg.skip>
+    <central.skip>true</central.skip>
   </properties>
 
   <dependencyManagement>
@@ -125,4 +153,71 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <version>${maven-source-plugin.version}</version>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals>
+                  <goal>jar-no-fork</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <version>${maven-javadoc-plugin.version}</version>
+            <configuration>
+              <doclint>none</doclint>
+            </configuration>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>${maven-gpg-plugin.version}</version>
+            <configuration>
+              <skip>${gpg.skip}</skip>
+            </configuration>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>${central-publishing-maven-plugin.version}</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>true</autoPublish>
+              <skipPublishing>${central.skip}</skipPublishing>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

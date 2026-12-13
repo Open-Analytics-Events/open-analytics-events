@@ -40,7 +40,7 @@ export interface OaeClientOptions extends Omit<DeliveryOptions, "consent">, Http
   sources?: Partial<Sources>;
 }
 
-const LIBRARY = { name: "@openanalyticsevents/node", version: "0.0.0" };
+const LIBRARY = { name: "@openanalyticsevents/node", version: "0.1.0" };
 
 /**
  * The client for Node. `identify` is not remembered: a server serves many users, so each call names its own.
