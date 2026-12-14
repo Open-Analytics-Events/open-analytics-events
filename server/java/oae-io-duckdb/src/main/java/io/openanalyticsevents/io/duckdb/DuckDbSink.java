@@ -5,6 +5,8 @@ import io.openanalyticsevents.io.OaeEvent;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.DateTimeException;
@@ -14,11 +16,14 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 import org.duckdb.DuckDBConnection;
 
 /**
@@ -26,12 +31,20 @@ import org.duckdb.DuckDBConnection;
  *
  * <p>{@link #accept} completes when the events are buffered, not when they are stored: a crash
  * loses the events that are still buffered. {@link #close} writes them.
+ *
+ * <p>One process uses a file at a time, so reading and deleting go through the sink too: {@link
+ * #query}, {@link #erase} and {@link #purge}.
  */
 public final class DuckDbSink implements EventSink, AutoCloseable {
   private static final System.Logger LOG = System.getLogger(DuckDbSink.class.getName());
   private static final long FIRST_RETRY_MILLIS = 100;
   private static final long MAX_RETRY_MILLIS = 5_000;
   private static final int ATTEMPTS_WHEN_CLOSING = 3;
+
+  /**
+   * Held while the file is written, deleted from or closed; never taken while holding {@code this}.
+   */
+  private final ReentrantLock files = new ReentrantLock(true);
 
   /** Events not yet committed, oldest first; guarded by {@code this}. */
   private final ArrayDeque<OaeEvent> buffer = new ArrayDeque<>();
@@ -105,17 +118,16 @@ public final class DuckDbSink implements EventSink, AutoCloseable {
     int failures = 0;
     long retryMillis = FIRST_RETRY_MILLIS;
     try {
-      for (List<OaeEvent> batch = nextBatch(); !batch.isEmpty(); batch = nextBatch()) {
+      while (awaitDue()) {
         try {
-          write(batch);
-          remove(batch.size());
+          writeBatch();
           failures = 0;
           retryMillis = FIRST_RETRY_MILLIS;
         } catch (SQLException | RuntimeException e) {
           LOG.log(
               System.Logger.Level.WARNING,
               "DuckDB flush failed, {0} events stay buffered: {1}",
-              batch.size(),
+              buffered(),
               e.getClass().getName());
           if (isClosing() && ++failures >= ATTEMPTS_WHEN_CLOSING) return;
           pause(retryMillis);
@@ -128,8 +140,8 @@ public final class DuckDbSink implements EventSink, AutoCloseable {
     }
   }
 
-  /** Waits until a write is due; empty once the sink is closing and nothing is left. */
-  private synchronized List<OaeEvent> nextBatch() throws InterruptedException {
+  /** Waits until a write is due; false once the sink is closing and nothing is left. */
+  private synchronized boolean awaitDue() throws InterruptedException {
     while (!closing) {
       if (buffer.isEmpty()) {
         wait();
@@ -139,7 +151,30 @@ public final class DuckDbSink implements EventSink, AutoCloseable {
       if (buffer.size() >= flushCount || left <= 0) break;
       TimeUnit.NANOSECONDS.timedWait(this, left);
     }
-    return buffer.stream().limit(flushCount).toList();
+    return !buffer.isEmpty();
+  }
+
+  /**
+   * Writes the oldest buffered events. The batch is taken under {@link #files}, so that two threads
+   * cannot write the same events.
+   */
+  private void writeBatch() throws SQLException {
+    files.lock();
+    try {
+      List<OaeEvent> batch;
+      synchronized (this) {
+        batch = buffer.stream().limit(flushCount).toList();
+      }
+      if (batch.isEmpty()) return;
+      write(batch);
+      remove(batch.size());
+    } finally {
+      files.unlock();
+    }
+  }
+
+  private synchronized int buffered() {
+    return buffer.size();
   }
 
   private synchronized void remove(int count) {
@@ -245,6 +280,164 @@ public final class DuckDbSink implements EventSink, AutoCloseable {
   }
 
   /**
+   * Runs a read query and maps each row. It sees what is written, not what is still buffered. The
+   * statement runs in a transaction that is rolled back, so it changes no table. The SQL is run as
+   * given: values from users go in {@code parameters}.
+   */
+  public <T> List<T> query(String sql, RowMapper<T> mapper, Object... parameters)
+      throws SQLException {
+    // Its own connection, so that a long query does not hold up writing.
+    Connection reading;
+    files.lock();
+    try {
+      reading = ((DuckDBConnection) connection).duplicate();
+    } finally {
+      files.unlock();
+    }
+    try (reading;
+        Statement control = reading.createStatement()) {
+      control.execute("BEGIN TRANSACTION");
+      try (PreparedStatement statement = reading.prepareStatement(sql)) {
+        for (int i = 0; i < parameters.length; i++) statement.setObject(i + 1, parameters[i]);
+        try (ResultSet rows = statement.executeQuery()) {
+          List<T> result = new ArrayList<>();
+          while (rows.next()) result.add(mapper.map(rows));
+          return result;
+        }
+      } finally {
+        control.execute("ROLLBACK");
+      }
+    }
+  }
+
+  /**
+   * Deletes a person's events, buffered ones included: those with this {@code userId}; those of an
+   * id it replaced ({@code alias}); those without a {@code userId} from an {@code anonymousId} seen
+   * together with it; and those whose {@code properties} name it under one of {@code
+   * personProperties}. Events accepted while this runs may remain.
+   *
+   * @return the number of rows deleted
+   */
+  public long erase(String userId, Collection<String> personProperties) throws SQLException {
+    if (userId == null || userId.isEmpty()) {
+      throw new IllegalArgumentException("A user id is required");
+    }
+    List<String> properties = List.copyOf(personProperties);
+    return change(statement -> {
+      statement.execute("CREATE TEMP TABLE erased_users (id VARCHAR)");
+      insert("INSERT INTO erased_users VALUES (?)", List.of(userId));
+      // Aliases chain, so look again until no id is new.
+      while (statement.executeUpdate(
+              "INSERT INTO erased_users SELECT DISTINCT data->>'$.previousId' FROM events "
+                  + "WHERE data->>'$.userId' IN (SELECT id FROM erased_users) "
+                  + "AND data->>'$.previousId' IS NOT NULL "
+                  + "AND data->>'$.previousId' NOT IN (SELECT id FROM erased_users)")
+          > 0) {}
+      statement.execute(
+          "CREATE TEMP TABLE erased_anonymous AS "
+              + "SELECT DISTINCT data->>'$.anonymousId' AS id FROM events "
+              + "WHERE data->>'$.userId' IN (SELECT id FROM erased_users) "
+              + "AND data->>'$.anonymousId' IS NOT NULL");
+      StringBuilder match =
+          new StringBuilder(
+              "coalesce(data->>'$.userId' IN (SELECT id FROM erased_users), false) "
+                  + "OR (data->>'$.userId' IS NULL AND (coalesce("
+                  + "data->>'$.anonymousId' IN (SELECT id FROM erased_anonymous), false) "
+                  + "OR coalesce(data->>'$.anonymousId' IN (SELECT id FROM erased_users), false)))");
+      for (int i = 0; i < properties.size(); i++) {
+        match.append(" OR coalesce(json_extract_string(data->'$.properties', ?) = ?, false)");
+      }
+      long deleted;
+      try (PreparedStatement delete =
+          connection.prepareStatement("DELETE FROM events WHERE " + match)) {
+        int index = 1;
+        for (String property : properties) {
+          delete.setString(index++, "$.\"" + property.replace("\"", "") + "\"");
+          delete.setString(index++, userId);
+        }
+        deleted = delete.executeLargeUpdate();
+      }
+      statement.execute("DROP TABLE erased_anonymous");
+      statement.execute("DROP TABLE erased_users");
+      return deleted;
+    });
+  }
+
+  /**
+   * Deletes events whose time is before {@code before}, except those whose {@code id} is in {@code
+   * keepIds} (the latest state of something that still exists, say).
+   *
+   * @return the number of rows deleted
+   */
+  public long purge(Instant before, Collection<String> keepIds) throws SQLException {
+    OffsetDateTime limit = before.truncatedTo(ChronoUnit.MICROS).atOffset(ZoneOffset.UTC);
+    List<String> kept = List.copyOf(keepIds);
+    return change(statement -> {
+      statement.execute("CREATE TEMP TABLE kept_events (id VARCHAR)");
+      insert("INSERT INTO kept_events VALUES (?)", kept);
+      long deleted;
+      try (PreparedStatement delete =
+          connection.prepareStatement(
+              "DELETE FROM events WHERE time < ? AND id NOT IN (SELECT id FROM kept_events)")) {
+        delete.setObject(1, limit);
+        deleted = delete.executeLargeUpdate();
+      }
+      statement.execute("DROP TABLE kept_events");
+      return deleted;
+    });
+  }
+
+  /**
+   * Writes what is buffered, runs a deletion in one transaction and checkpoints, so that the
+   * deleted rows do not stay in the write-ahead log. Writing waits until this returns.
+   */
+  private long change(Change change) throws SQLException {
+    files.lock();
+    try {
+      if (isClosing()) throw new SQLException("Sink is closed");
+      for (int left = buffered(); left > 0; left -= flushCount) writeBatch();
+      try (Statement statement = connection.createStatement()) {
+        statement.execute("BEGIN TRANSACTION");
+        long deleted;
+        try {
+          deleted = change.apply(statement);
+          statement.execute("COMMIT");
+        } catch (SQLException | RuntimeException e) {
+          try {
+            statement.execute("ROLLBACK");
+          } catch (SQLException rollbackFailure) {
+            e.addSuppressed(rollbackFailure);
+          }
+          throw e;
+        }
+        statement.execute("CHECKPOINT");
+        return deleted;
+      }
+    } finally {
+      files.unlock();
+    }
+  }
+
+  private void insert(String sql, List<String> values) throws SQLException {
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+      for (String value : values) {
+        statement.setString(1, value);
+        statement.executeUpdate();
+      }
+    }
+  }
+
+  /** Turns one row of a {@link #query} into a value. */
+  @FunctionalInterface
+  public interface RowMapper<T> {
+    T map(ResultSet row) throws SQLException;
+  }
+
+  private interface Change {
+    long apply(Statement statement) throws SQLException;
+  }
+
+  /**
    * Writes what is buffered and closes the file.
    *
    * @throws SQLException if events could not be written; they are lost
@@ -262,7 +455,12 @@ public final class DuckDbSink implements EventSink, AutoCloseable {
       Thread.currentThread().interrupt();
       throw new SQLException("Interrupted while closing DuckDB sink", e);
     }
-    connection.close();
+    files.lock();
+    try {
+      connection.close();
+    } finally {
+      files.unlock();
+    }
     synchronized (this) {
       if (!buffer.isEmpty()) {
         throw new SQLException("DuckDB sink closed with " + buffer.size() + " events unwritten");

@@ -130,6 +130,14 @@ crash can lose events awaiting the next flush. The sink flushes every second or 
 full buffer fails the request, and a failed database flush is retried without discarding its events.
 `close()` writes what is buffered; if that keeps failing it throws, naming how many events are lost.
 
+Since one process uses the file, read and delete through the sink:
+
+- `query(sql, row -> ..., parameters...)` runs a read query over what is written.
+- `erase(userId, personProperties)` deletes a person's events, including anonymous ones linked to
+  them and events whose `properties` name them under one of `personProperties`. See
+  [erasure](docs/erasure.md) for what else to erase.
+- `purge(before, keepIds)` deletes older events, except those listed.
+
 ## Releasing
 
 Published packages share one version across npm (`@openanalyticsevents/spec`, `model`, `core`,

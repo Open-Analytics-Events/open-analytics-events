@@ -4,6 +4,7 @@ One line per completed plan step, newest first. Format: `- YYYY-MM-DD — PLAN-N
 
 ## Unreleased
 
+- 2026-12-13 — PLAN-21 step 1: `DuckDbSink` can read and delete beside its writer: `query`, `erase` (a person, with linked anonymous ids) and `purge` (older than an instant, keeping listed ids).
 - 2026-12-13 — Tooling: Oxlint (with type-aware promise rules) and Oxfmt replace ESLint and Prettier.
 
 ## 0.2.0 — 2026-12-13

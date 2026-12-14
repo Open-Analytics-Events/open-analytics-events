@@ -283,6 +283,136 @@ class DuckDbSinkTest {
     }
   }
 
+  @Test
+  void queriesStoredRowsWithParametersAndChangesNothing() throws Exception {
+    Path file = directory.resolve("query.duckdb");
+    try (var sink = DuckDbSink.builder(file).flushInterval(Duration.ofMillis(10)).build()) {
+      sink.accept(List.of(event("one", "web"), event("two", "ios"))).toCompletableFuture().join();
+      awaitIds(sink, "one", "two");
+
+      assertEquals(
+          List.of("two"),
+          sink.query("SELECT id FROM events WHERE source = ?", row -> row.getString(1), "ios"));
+      assertThrows(
+          SQLException.class, () -> sink.query("DELETE FROM events", row -> row.getString(1)));
+      assertEquals(List.of("one", "two"), ids(sink));
+    }
+  }
+
+  @Test
+  void erasesAPersonWithLinkedAndBufferedEvents() throws Exception {
+    Path file = directory.resolve("erase.duckdb");
+    try (var sink = DuckDbSink.builder(file).flushInterval(Duration.ofHours(1)).build()) {
+      sink.accept(
+              List.of(
+                  data("before-sign-in", "{\"anonymousId\":\"a1\"}"),
+                  data("identify", "{\"userId\":\"7\",\"anonymousId\":\"a1\"}"),
+                  data("alias", "{\"userId\":\"7\",\"previousId\":\"old\"}"),
+                  data("older-alias", "{\"userId\":\"old\",\"previousId\":\"oldest\"}"),
+                  data("by-oldest", "{\"userId\":\"oldest\"}"),
+                  data("about", "{\"userId\":\"8\",\"properties\":{\"coach_id\":7}}"),
+                  data("about-client", "{\"properties\":{\"client_id\":\"7\"}}"),
+                  data("shared-device", "{\"userId\":\"8\",\"anonymousId\":\"a1\"}"),
+                  data("other", "{\"userId\":\"8\",\"properties\":{\"order_id\":\"7\"}}"),
+                  data("other-anonymous", "{\"anonymousId\":\"a2\"}")))
+          .toCompletableFuture()
+          .join();
+
+      assertEquals(7, sink.erase("7", List.of("coach_id", "client_id")));
+
+      assertEquals(List.of("other", "other-anonymous", "shared-device"), ids(sink));
+      assertEquals(0, sink.erase("7", List.of()));
+    }
+    assertEquals(3, count(file));
+  }
+
+  @Test
+  void purgesOnlyWhatIsOlderAndNotKept() throws Exception {
+    Path file = directory.resolve("purge.duckdb");
+    try (var sink = DuckDbSink.builder(file).build()) {
+      sink.accept(
+              List.of(
+                  at("old", "2024-01-01T00:00:00Z"),
+                  at("old-kept", "2024-01-01T00:00:00Z"),
+                  at("new", "2026-01-01T00:00:00Z")))
+          .toCompletableFuture()
+          .join();
+
+      assertEquals(1, sink.purge(Instant.parse("2025-01-01T00:00:00Z"), List.of("old-kept")));
+
+      assertEquals(List.of("new", "old-kept"), ids(sink));
+    }
+  }
+
+  @Test
+  void deletesAndQueriesBesideTheWriterWithoutLosingOrRepeatingEvents() throws Exception {
+    Path file = directory.resolve("busy.duckdb");
+    var pool = Executors.newFixedThreadPool(2);
+    try (var sink =
+        DuckDbSink.builder(file)
+            .flushCount(7)
+            .flushInterval(Duration.ofMillis(1))
+            .bufferCapacity(100_000)
+            .build()) {
+      var writing =
+          pool.submit(() -> {
+            for (int i = 0; i < 2000; i++) {
+              sink.accept(List.of(data("kept-" + i, "{\"userId\":\"8\"}")))
+                  .toCompletableFuture()
+                  .join();
+            }
+            return null;
+          });
+      var deleting =
+          pool.submit(() -> {
+            for (int i = 0; i < 20; i++) {
+              sink.erase("7", List.of());
+              sink.purge(Instant.EPOCH, List.of());
+              ids(sink);
+            }
+            return null;
+          });
+      writing.get(30, TimeUnit.SECONDS);
+      deleting.get(30, TimeUnit.SECONDS);
+    } finally {
+      pool.shutdownNow();
+    }
+    assertEquals(2000, count(file));
+  }
+
+  private static List<String> ids(DuckDbSink sink) throws SQLException {
+    return sink.query("SELECT id FROM events ORDER BY id", row -> row.getString(1));
+  }
+
+  private static void awaitIds(DuckDbSink sink, String... expected) throws Exception {
+    long deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos();
+    while (!ids(sink).equals(List.of(expected))) {
+      if (System.nanoTime() > deadline) throw new AssertionError("events not written");
+      Thread.sleep(20);
+    }
+  }
+
+  private static OaeEvent data(String id, String data) {
+    return new OaeEvent(
+        id,
+        "web",
+        "track",
+        "2026-12-13T10:11:12Z",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        data,
+        Map.of());
+  }
+
+  private static OaeEvent at(String id, String time) {
+    return new OaeEvent(
+        id, "web", "track", time, null, null, null, null, null, null, "{}", Map.of());
+  }
+
   private static void await(CountDownLatch latch) {
     try {
       assertTrue(latch.await(5, TimeUnit.SECONDS));
