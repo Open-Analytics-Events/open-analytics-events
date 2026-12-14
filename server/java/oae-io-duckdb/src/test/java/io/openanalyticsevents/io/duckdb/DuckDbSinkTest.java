@@ -380,6 +380,18 @@ class DuckDbSinkTest {
     assertEquals(2000, count(file));
   }
 
+  @Test
+  void limitsTheMemoryOfTheDatabaseWhenAsked() throws Exception {
+    Path file = directory.resolve("limit.duckdb");
+    try (var sink = DuckDbSink.builder(file).memoryLimit(256L * 1024 * 1024).build()) {
+      assertEquals(
+          List.of("256.0 MiB"),
+          sink.query("SELECT current_setting('memory_limit')", row -> row.getString(1)));
+    }
+    var invalid = DuckDbSink.builder(file).memoryLimit(0);
+    assertThrows(IllegalArgumentException.class, invalid::build);
+  }
+
   private static List<String> ids(DuckDbSink sink) throws SQLException {
     return sink.query("SELECT id FROM events ORDER BY id", row -> row.getString(1));
   }

@@ -128,6 +128,8 @@ the file at a time. Acceptance means buffered: `accept` completes before the eve
 crash can lose events awaiting the next flush. The sink flushes every second or 1,000 events and on
 `close()`; `flushInterval`, `flushCount`, and the 10,000-event `bufferCapacity` are configurable. A
 full buffer fails the request, and a failed database flush is retried without discarding its events.
+DuckDB's default memory limit is a large share of the machine's memory; where the sink runs inside
+your application, set `memoryLimit(bytes)`.
 `close()` writes what is buffered; if that keeps failing it throws, naming how many events are lost.
 
 Since one process uses the file, read and delete through the sink:

@@ -65,12 +65,18 @@ public final class DuckDbSink implements EventSink, AutoCloseable {
     if (builder.flushCount <= 0 || builder.bufferCapacity <= 0) {
       throw new IllegalArgumentException("flushCount and bufferCapacity must be positive");
     }
+    if (builder.memoryLimit != null && builder.memoryLimit <= 0) {
+      throw new IllegalArgumentException("memoryLimit must be positive");
+    }
     flushCount = builder.flushCount;
     bufferCapacity = builder.bufferCapacity;
     flushIntervalNanos = builder.flushInterval.toNanos();
     beforeCommit = builder.beforeCommit;
     connection = DriverManager.getConnection("jdbc:duckdb:" + builder.file.toAbsolutePath());
     try (Statement statement = connection.createStatement()) {
+      if (builder.memoryLimit != null) {
+        statement.execute("SET GLOBAL memory_limit = '" + builder.memoryLimit + " bytes'");
+      }
       statement.execute(
           "CREATE TABLE IF NOT EXISTS events ("
               + "specversion VARCHAR NOT NULL, id VARCHAR NOT NULL, source VARCHAR NOT NULL, "
@@ -474,6 +480,7 @@ public final class DuckDbSink implements EventSink, AutoCloseable {
     private Duration flushInterval = Duration.ofSeconds(1);
     private int flushCount = 1000;
     private int bufferCapacity = 10000;
+    private Long memoryLimit;
     private Runnable beforeCommit = () -> {};
 
     private Builder(Path file) {
@@ -495,6 +502,16 @@ public final class DuckDbSink implements EventSink, AutoCloseable {
     /** The most events held unwritten; {@code accept} fails beyond it. */
     public Builder bufferCapacity(int value) {
       bufferCapacity = value;
+      return this;
+    }
+
+    /**
+     * The most memory, in bytes, that DuckDB uses for this file, queries included. Unless set,
+     * DuckDB takes a large share of the machine's memory as its limit. The buffer of unwritten
+     * events is not part of it.
+     */
+    public Builder memoryLimit(long bytes) {
+      memoryLimit = bytes;
       return this;
     }
 
