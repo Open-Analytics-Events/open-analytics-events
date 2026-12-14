@@ -4,7 +4,7 @@ import {
   type IngestMessage,
   type OaeCloudEvent,
 } from "@openanalyticsevents/server-core";
-import type { CompiledRegistry, RegistryPrivacyPolicy } from "@openanalyticsevents/server-registry";
+import type { CompiledRegistry, RegistryPrivacyPolicy } from "@openanalyticsevents/cli";
 import type { ProblemError, SourceConfig } from "../types.ts";
 import { NO_SCHEMA_PRIVACY } from "./stage8-privacy.ts";
 import { ajvErrorsToProblemErrors } from "./stage4-shape.ts";

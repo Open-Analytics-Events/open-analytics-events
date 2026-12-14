@@ -12,8 +12,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
+    "@openanalyticsevents/cli": "workspace:*",
     "@openanalyticsevents/server-core": "workspace:*",
-    "@openanalyticsevents/server-registry": "workspace:*",
     "@openanalyticsevents/spec": "workspace:*",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/exporter-metrics-otlp-http": "^0.302.0",

@@ -1,5 +1,5 @@
 import { slug, type CoreCallType, type IngestMessage } from "@openanalyticsevents/server-core";
-import type { CompiledRegistry } from "@openanalyticsevents/server-registry";
+import type { CompiledRegistry } from "@openanalyticsevents/cli";
 import type { ProblemError, SourceConfig } from "../types.ts";
 
 export type TypeResolutionResult =

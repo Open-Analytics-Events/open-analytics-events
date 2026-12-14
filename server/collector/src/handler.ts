@@ -4,7 +4,7 @@ import {
   type OaeCloudEvent,
   isValidTraceparent,
 } from "@openanalyticsevents/server-core";
-import type { RegistryPrivacyPolicy } from "@openanalyticsevents/server-registry";
+import type { RegistryPrivacyPolicy } from "@openanalyticsevents/cli";
 import type {
   CollectorHandler,
   CollectorReloadUpdate,

@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { send } from "./helpers.ts";
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry } from "@openanalyticsevents/cli";
 import { loadReceiverConfig, runReceiverMessageCases } from "@openanalyticsevents/testkit";
 import { createCollectorApp, type SourceConfig } from "../src/index.ts";
 

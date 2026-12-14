@@ -1,6 +1,6 @@
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry } from "@openanalyticsevents/cli";
 import { send } from "./helpers.ts";
 import { createCollectorApp, parseDurationMs, type Sink, type SourceConfig } from "../src/index.ts";
 

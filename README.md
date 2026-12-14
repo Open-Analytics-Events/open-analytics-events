@@ -140,10 +140,25 @@ Since one process uses the file, read and delete through the sink:
   [erasure](docs/erasure.md) for what else to erase.
 - `purge(before, keepIds)` deletes older events, except those listed.
 
+## Check a tracking plan
+
+Install `@openanalyticsevents/cli` (Node.js 24 or later) to lint, lock and diff a tracking plan from
+outside this repository:
+
+```sh
+pnpm add -D @openanalyticsevents/cli
+pnpm exec oae registry lint ./registry
+pnpm exec oae registry lock ./registry
+pnpm exec oae registry diff <old-schema.json> <new-schema.json>
+pnpm exec oae registry slug "Order Completed" --dir ./registry
+```
+
+See [registry deployment](docs/registry-deployment.md) for CI and lockfile workflow details.
+
 ## Releasing
 
 Published packages share one version across npm (`@openanalyticsevents/spec`, `model`, `core`,
-`browser`, `node`, `testkit`) and Maven Central (`io.openanalyticsevents:oae-proto`, `oae-model`,
+`browser`, `node`, `testkit`, `server-core`, `cli`) and Maven Central (`io.openanalyticsevents:oae-proto`, `oae-model`,
 `oae-client-core`, `oae-client`, `oae-io`, `oae-receiver`, `oae-io-duckdb`, with their parent POMs).
 `just release-version` fails when a manifest, a POM or a client's library version differs.
 

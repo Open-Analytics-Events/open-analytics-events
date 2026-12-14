@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { slug, typeFor } from "@openanalyticsevents/server-core";
@@ -74,7 +74,12 @@ export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): number 
         typePrefix = rest[++i]!;
       } else if (rest[i] === "--dir" && rest[i + 1]) {
         const dir = resolve(rest[++i]!);
-        typePrefix = loadPlan(dir).type_prefix;
+        try {
+          typePrefix = loadPlan(dir).type_prefix;
+        } catch (err) {
+          io.stderr(`slug failed: ${err instanceof Error ? err.message : String(err)}`);
+          return 1;
+        }
       }
     }
     const slugResult = slug(name);
@@ -110,6 +115,18 @@ export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): number 
   return 2;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// A package manager starts the bin through a symlink, so compare real paths. argv[1] need not
+// name a file (`node -e`, some process managers), and importing this module must not fail then.
+function isEntryPoint(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) {
   process.exitCode = runCli(process.argv.slice(2));
 }

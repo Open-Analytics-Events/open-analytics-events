@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { send } from "./helpers.ts";
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry } from "@openanalyticsevents/cli";
 import {
   createCollectorApp,
   parseSources,

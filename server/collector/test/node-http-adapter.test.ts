@@ -1,7 +1,7 @@
 import { connect } from "node:net";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry } from "@openanalyticsevents/cli";
 import type { OaeCloudEvent } from "@openanalyticsevents/server-core";
 import { createNodeHttpAdapter } from "../src/adapters/node-http.ts";
 import type { CollectorRequest } from "../src/contract.ts";

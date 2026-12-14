@@ -45,12 +45,12 @@ importers:
 
   ../../server/collector:
     dependencies:
+      '@openanalyticsevents/cli':
+        specifier: workspace:*
+        version: link:../registry
       '@openanalyticsevents/server-core':
         specifier: workspace:*
         version: link:../core
-      '@openanalyticsevents/server-registry':
-        specifier: workspace:*
-        version: link:../registry
       '@openanalyticsevents/spec':
         specifier: workspace:*
         version: link:../../clients/typescript/packages/spec

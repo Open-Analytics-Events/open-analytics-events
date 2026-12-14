@@ -14,7 +14,7 @@ import {
 } from "@opentelemetry/sdk-trace-base";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { OaeCloudEvent } from "@openanalyticsevents/server-core";
-import { loadRegistry, lockRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry, lockRegistry } from "@openanalyticsevents/cli";
 import { createCollectorApp, type Sink, type SourceConfig } from "../src/index.ts";
 import { send } from "./helpers.ts";
 

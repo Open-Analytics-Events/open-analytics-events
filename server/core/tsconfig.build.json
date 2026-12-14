@@ -1,0 +1,9 @@
+{
+  "extends": "../../clients/typescript/tsconfig.build.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

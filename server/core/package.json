@@ -1,14 +1,36 @@
 {
   "name": "@openanalyticsevents/server-core",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.3.0",
   "description": "Pure OAE ingest-to-CloudEvents mapping core: slugs, type naming, lossless numbers, time correction, partitionkey, and round-trip helpers. No I/O.",
+  "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
+  "bugs": {
+    "url": "https://github.com/Open-Analytics-Events/open-analytics-events/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Open-Analytics-Events/open-analytics-events.git",
+    "directory": "server/core"
+  },
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "access": "public"
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {

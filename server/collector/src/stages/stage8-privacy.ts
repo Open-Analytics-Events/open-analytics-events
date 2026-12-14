@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { cloneLossless, type OaeCloudEvent } from "@openanalyticsevents/server-core";
-import type { RegistryPrivacyPolicy } from "@openanalyticsevents/server-registry";
+import type { RegistryPrivacyPolicy } from "@openanalyticsevents/cli";
 import type { PiiAction } from "../types.ts";
 
 const IDENTIFIER_TRAITS = new Set([

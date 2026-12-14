@@ -1,5 +1,5 @@
 import type { OaeCloudEvent } from "@openanalyticsevents/server-core";
-import type { CompiledRegistry } from "@openanalyticsevents/server-registry";
+import type { CompiledRegistry } from "@openanalyticsevents/cli";
 import type { DedupStore } from "./stages/stage9-dedup.ts";
 import type { RetryOptions } from "./stages/stage10-publish.ts";
 

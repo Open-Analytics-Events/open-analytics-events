@@ -17,6 +17,9 @@ function take(path, pattern) {
 for (const name of ["spec", "model", "core", "browser", "node", "testkit"]) {
   take(`clients/typescript/packages/${name}/package.json`, /"version": "([^"]+)"/);
 }
+for (const path of ["server/core/package.json", "server/registry/package.json"]) {
+  take(path, /"version": "([^"]+)"/);
+}
 for (const name of ["browser", "node"]) {
   take(`clients/typescript/packages/${name}/src/index.ts`, /const LIBRARY = .*version: "([^"]+)"/);
 }

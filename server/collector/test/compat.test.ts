@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Analytics as SegmentAnalytics } from "@segment/analytics-node";
 import RudderAnalytics from "@rudderstack/rudder-sdk-node";
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry } from "@openanalyticsevents/cli";
 import type { OaeCloudEvent } from "@openanalyticsevents/server-core";
 import { createCollectorApp } from "../src/app.ts";
 import type { Sink, SourceConfig } from "../src/types.ts";

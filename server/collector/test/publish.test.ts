@@ -2,7 +2,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { send } from "./helpers.ts";
-import { loadRegistry, lockRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry, lockRegistry } from "@openanalyticsevents/cli";
 import { loadReceiverConfig, runReceiverTck, startSinkServer } from "@openanalyticsevents/testkit";
 import { sendEvent as sendNodeExample } from "../../../examples/node/send.ts";
 import {

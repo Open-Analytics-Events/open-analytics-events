@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry } from "@openanalyticsevents/cli";
 import { createCollectorHandler } from "../src/handler.ts";
 import type { CollectorLoggerStream, SourceConfig } from "../src/types.ts";
 import { send } from "./helpers.ts";

@@ -1,4 +1,13 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
@@ -328,6 +337,35 @@ describe("oae registry CLI", () => {
     const dir = copyExampleRegistry();
     expect(runCli(["registry", "lock", dir], io)).toBe(0);
     expect(out.at(-1)).toContain("up to date");
+  });
+
+  it("slug reports an unreadable --dir and exits with 1", () => {
+    const err: string[] = [];
+    const out: string[] = [];
+    const io = { stdout: (l: string) => out.push(l), stderr: (l: string) => err.push(l) };
+    const missing = join(copyExampleRegistry(), "missing");
+
+    expect(runCli(["registry", "slug", "Order Completed", "--dir", missing], io)).toBe(1);
+    expect(err.at(-1)).toMatch(/^slug failed: .*plan\.yaml/);
+  });
+
+  it("runs when started through a symlink", () => {
+    const link = join(copyExampleRegistry(), "oae.ts");
+    symlinkSync(join(REPO, "server/registry/src/cli.ts"), link);
+
+    const out = execFileSync(process.execPath, [link, "registry", "lint", EXAMPLE_REGISTRY], {
+      encoding: "utf8",
+    });
+    expect(out).toContain("lint ok");
+  });
+
+  it("can be imported when argv[1] is not a file", () => {
+    const index = new URL("../src/index.ts", import.meta.url).href;
+    const script = `process.argv[1] = "no-such-file"; await import(${JSON.stringify(index)});`;
+
+    expect(() =>
+      execFileSync(process.execPath, ["--input-type=module", "-e", script], { stdio: "pipe" }),
+    ).not.toThrow();
   });
 });
 

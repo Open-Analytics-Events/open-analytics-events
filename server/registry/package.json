@@ -1,17 +1,37 @@
 {
-  "name": "@openanalyticsevents/server-registry",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@openanalyticsevents/cli",
+  "version": "0.3.0",
   "description": "OAE schema registry loader, Ajv compiler, linter, lock manager, and `oae` CLI.",
+  "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
+  "bugs": {
+    "url": "https://github.com/Open-Analytics-Events/open-analytics-events/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Open-Analytics-Events/open-analytics-events.git",
+    "directory": "server/registry"
+  },
   "bin": {
     "oae": "./src/cli.ts"
   },
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
+  "publishConfig": {
+    "bin": {
+      "oae": "./dist/cli.js"
+    },
+    "exports": {},
+    "access": "public"
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {

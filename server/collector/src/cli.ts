@@ -1,4 +1,4 @@
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry } from "@openanalyticsevents/cli";
 import { createCollectorApp } from "./app.ts";
 import { createCollectorLogger } from "./logger.ts";
 import { buildSinksFromConfig } from "./sinks/factory.ts";

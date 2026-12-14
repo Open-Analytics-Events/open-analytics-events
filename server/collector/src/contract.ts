@@ -1,4 +1,4 @@
-import type { CompiledRegistry } from "@openanalyticsevents/server-registry";
+import type { CompiledRegistry } from "@openanalyticsevents/cli";
 import type { PublishStats } from "./stages/stage10-publish.ts";
 import type { Sink, SourceConfig } from "./types.ts";
 

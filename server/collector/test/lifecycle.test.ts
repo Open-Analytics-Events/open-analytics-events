@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { afterEach, describe, expect, it } from "vitest";
-import { lockRegistry } from "@openanalyticsevents/server-registry";
+import { lockRegistry } from "@openanalyticsevents/cli";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
 const REGISTRY_DIR = join(REPO_ROOT, "registry");

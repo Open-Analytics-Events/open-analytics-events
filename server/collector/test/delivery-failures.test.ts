@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadRegistry } from "@openanalyticsevents/server-registry";
+import { loadRegistry } from "@openanalyticsevents/cli";
 import { startSinkServer } from "@openanalyticsevents/testkit";
 import { send } from "./helpers.ts";
 import {
