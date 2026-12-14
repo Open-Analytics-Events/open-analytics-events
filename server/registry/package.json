@@ -1,6 +1,6 @@
 {
   "name": "@openanalyticsevents/cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "OAE schema registry loader, Ajv compiler, linter, lock manager, and `oae` CLI.",
   "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
   "bugs": {

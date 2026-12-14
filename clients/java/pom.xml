@@ -5,7 +5,7 @@
 
   <groupId>io.openanalyticsevents</groupId>
   <artifactId>oae-client-parent</artifactId>
-  <version>0.3.0</version>
+  <version>0.4.0</version>
   <packaging>pom</packaging>
   <name>OAE Java client</name>
   <description>Java libraries for Open Analytics Events (OAE)</description>

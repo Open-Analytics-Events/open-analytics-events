@@ -4,6 +4,8 @@ One line per completed plan step, newest first. Format: `- YYYY-MM-DD — PLAN-N
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-14
+
 - 2026-12-14 — PLAN-22 review: importing the CLI's module no longer fails when `argv[1]` is not a file; `oae registry slug --dir` reports an unreadable plan instead of a stack trace; added a README for `@openanalyticsevents/cli`, left type declarations out of its package, and made `pack-npm` check the exact `server-core` exports.
 - 2026-12-14 — PLAN-22 step 2: added `server/core` and `server/registry` to `scripts/release-version.mjs`, documented installing and running `@openanalyticsevents/cli` in `README.md` and `docs/registry-deployment.md`, and added `server/core/README.md`.
 - 2026-12-14 — PLAN-22 step 1: renamed `server/registry` to `@openanalyticsevents/cli` (bin `oae`, symlink-safe entrypoint, empty published `exports`), added `tsc` build and publish metadata to `server/registry` and `server/core`, updated collector imports, and extended `scripts/pack-npm.mjs` to pack and verify both packages outside the workspace.

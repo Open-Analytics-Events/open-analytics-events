@@ -1,6 +1,6 @@
 {
   "name": "@openanalyticsevents/server-core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Pure OAE ingest-to-CloudEvents mapping core: slugs, type naming, lossless numbers, time correction, partitionkey, and round-trip helpers. No I/O.",
   "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
   "bugs": {

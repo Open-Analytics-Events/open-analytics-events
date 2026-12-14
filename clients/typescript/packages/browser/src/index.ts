@@ -56,7 +56,7 @@ export interface OaeClientOptions extends Omit<DeliveryOptions, "consent">, Http
   sources?: Partial<Sources>;
 }
 
-const LIBRARY = { name: "@openanalyticsevents/browser", version: "0.3.0" };
+const LIBRARY = { name: "@openanalyticsevents/browser", version: "0.4.0" };
 
 /** The most a page may have waiting in beacons. */
 const BEACON_BYTES = 64 * 1024;
