@@ -1,6 +1,6 @@
 {
   "name": "@openanalyticsevents/model",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The domain layer of the OAE model for TypeScript: the six calls, identity, the value objects and the open objects. No delivery, no HTTP, no protobuf runtime.",
   "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
   "bugs": {

@@ -1,6 +1,6 @@
 {
   "name": "@openanalyticsevents/spec",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Checks of the OAE format documents: schemas and TCK cases under spec/.",
   "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
   "bugs": {

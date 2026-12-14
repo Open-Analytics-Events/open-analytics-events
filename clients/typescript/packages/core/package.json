@@ -1,6 +1,6 @@
 {
   "name": "@openanalyticsevents/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Shared behaviour of the TypeScript clients: the delivery and the HTTP/JSON transport over the model",
   "homepage": "https://github.com/Open-Analytics-Events/open-analytics-events#readme",
   "bugs": {

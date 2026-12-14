@@ -96,7 +96,7 @@ public final class OaeClient extends Client {
       Supplier<Map<String, Object>> applicationContext = options.context();
       options.context(() -> {
         Map<String, Object> context = new LinkedHashMap<>();
-        context.put("library", Map.of("name", "oae-client", "version", "0.2.0"));
+        context.put("library", Map.of("name", "oae-client", "version", "0.3.0"));
         Map<String, Object> more = applicationContext.get();
         if (more != null) context.putAll(more);
         return context;
